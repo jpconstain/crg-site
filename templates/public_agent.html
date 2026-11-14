@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+{% set es = lang == 'es' %}
+{% set first = a.name.split(' ')[0] %}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ a.name }} · {{ brand.name }}</title>
+<meta name="description" content="{{ a.bio or (a.title or 'Realtor') ~ ' · ' ~ brand.name }}">
+<meta property="og:title" content="{{ a.name }} · {{ brand.name }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0E0E0D; --cream:#F7F1E4; --muted:rgba(247,241,228,.56); --line:rgba(215,196,154,.18);
+          --gold:#A88A52; --champagne:#D7C49A;
+          --serif:'Cormorant Garamond','Times New Roman',serif;
+          --sans:'Inter',-apple-system,'Helvetica Neue',sans-serif; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--cream); font:300 16px/1.7 var(--sans);
+         -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  img { display:block; }
+  a { color:inherit; }
+  .progress { position:fixed; top:0; left:0; height:2px; width:0; z-index:60;
+              background:linear-gradient(90deg,var(--gold),var(--champagne)); }
+
+  .top { position:absolute; top:0; left:0; right:0; z-index:4; display:flex; align-items:center;
+         justify-content:space-between; padding:22px 26px; }
+  .top .b { font-family:var(--serif); font-size:15px; letter-spacing:4px; text-transform:uppercase; }
+  .top .l { font-size:10.5px; letter-spacing:2.4px; text-transform:uppercase; color:var(--champagne);
+            text-decoration:none; border:1px solid var(--line); padding:9px 15px; border-radius:30px;
+            transition:.3s; }
+  .top .l:hover { border-color:var(--champagne); }
+
+  .hero { position:relative; min-height:94svh; display:grid; grid-template-columns:1.05fr .95fr;
+          align-items:center; gap:40px; overflow:hidden; padding:110px 26px 60px;
+          max-width:1180px; margin:0 auto; }
+  @media (max-width:880px) { .hero { grid-template-columns:1fr; min-height:auto; padding:96px 24px 40px; text-align:left; } }
+  .aurora { position:absolute; inset:-30%; z-index:0;
+    background:
+      radial-gradient(40% 44% at 20% 30%, rgba(227,156,119,.40), transparent 62%),
+      radial-gradient(36% 40% at 82% 24%, rgba(140,90,115,.52), transparent 60%),
+      radial-gradient(50% 48% at 64% 84%, rgba(168,138,82,.42), transparent 64%);
+    filter:blur(14px); animation:swirl 28s ease-in-out infinite alternate; }
+  @keyframes swirl { from { transform:translate3d(-4%,-2%,0) rotate(0deg) scale(1); }
+                     to   { transform:translate3d(4%,3%,0) rotate(9deg) scale(1.14); } }
+  .hero > * { position:relative; z-index:2; }
+  .eyebrow { font-size:11px; letter-spacing:3.4px; text-transform:uppercase; color:var(--champagne); }
+  h1 { font-family:var(--serif); font-weight:300; font-size:clamp(44px,7.6vw,86px); line-height:.98;
+       margin:16px 0 0; letter-spacing:-1.4px; }
+  h1 .w { display:inline-block; opacity:0; transform:translateY(.42em) rotate(2deg);
+          animation:word 1.05s cubic-bezier(.18,.9,.24,1) forwards; }
+  @keyframes word { to { opacity:1; transform:none; } }
+  .role { font-size:13px; letter-spacing:2.6px; text-transform:uppercase; color:var(--muted); margin-top:18px; }
+  .bio { margin-top:22px; color:rgba(247,241,228,.82); max-width:46ch; }
+  .areas { display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
+  .areas span { font-size:11.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--champagne);
+                border:1px solid var(--line); border-radius:30px; padding:7px 14px; }
+  .acts { display:flex; flex-wrap:wrap; gap:12px; margin-top:34px; }
+  .acts a { display:inline-block; padding:15px 26px; border-radius:3px; text-decoration:none;
+            font:500 12px var(--sans); letter-spacing:2px; text-transform:uppercase; transition:transform .3s; }
+  .acts a:hover { transform:translateY(-2px); }
+  .acts .gold { color:#17150F; background:linear-gradient(100deg,var(--champagne),#F0E3C4 50%,var(--gold));
+                background-size:200% 100%; transition:background-position .6s, transform .3s; }
+  .acts .gold:hover { background-position:100% 0; }
+  .acts .ghost { border:1px solid var(--line); color:var(--cream); }
+
+  .portrait { position:relative; justify-self:center; width:min(380px,82vw); aspect-ratio:4/5;
+              border-radius:4px; overflow:hidden; opacity:0; transform:translateY(30px) scale(.97);
+              animation:word 1.3s .35s cubic-bezier(.18,.9,.24,1) forwards;
+              box-shadow:0 50px 110px -60px #000; }
+  .portrait img { width:100%; height:100%; object-fit:cover; animation:breathe 28s ease-out forwards; }
+  @keyframes breathe { from { transform:scale(1.12) } to { transform:scale(1) } }
+  .portrait .none { width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif); font-size:84px; letter-spacing:4px; color:rgba(23,21,15,.55);
+    background:linear-gradient(135deg,var(--champagne),var(--gold)); }
+
+  .wrap { max-width:1180px; margin:0 auto; padding:0 26px; }
+  .band { padding:76px 0; border-top:1px solid var(--line); }
+  h2 { font-family:var(--serif); font-weight:300; font-size:clamp(28px,4vw,42px); margin:0 0 6px; }
+  .lead { color:var(--muted); font-size:14px; letter-spacing:.3px; margin-bottom:34px; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
+  .card { border:1px solid var(--line); border-radius:5px; overflow:hidden; background:rgba(247,241,228,.04);
+          transition:transform .6s cubic-bezier(.18,.9,.24,1), border-color .4s; }
+  .card:hover { transform:translateY(-6px); border-color:rgba(215,196,154,.42); }
+  .card .shot { aspect-ratio:4/3; overflow:hidden; background:#17160F; }
+  .card .shot img { width:100%; height:100%; object-fit:cover; transition:transform .8s; }
+  .card:hover .shot img { transform:scale(1.06); }
+  .card .in { padding:16px 18px 20px; }
+  .card .pr { font-family:var(--serif); font-size:25px; color:var(--champagne); }
+  .card .ad { font-size:13.5px; margin-top:4px; }
+  .card .mt { font-size:11px; letter-spacing:1.8px; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+  .tag { position:absolute; margin:12px; padding:5px 11px; border-radius:20px; font-size:10px;
+         letter-spacing:1.6px; text-transform:uppercase; background:rgba(14,14,13,.78); color:var(--champagne); }
+
+  .ask { max-width:560px; }
+  label { display:block; font-size:10px; letter-spacing:2px; text-transform:uppercase;
+          color:var(--muted); margin:22px 0 6px; }
+  input[type=text], input[type=email], input[type=tel], textarea, select {
+    width:100%; padding:12px 2px; font:300 16px var(--sans); color:var(--cream);
+    background:transparent; border:0; border-bottom:1px solid var(--line); transition:border-color .35s; }
+  input:focus, textarea:focus, select:focus { outline:none; border-bottom-color:var(--champagne); }
+  select option { background:#161513; color:var(--cream); }
+  textarea { min-height:60px; resize:vertical; }
+  button { position:relative; overflow:hidden; margin-top:30px; padding:17px 40px; border:0; border-radius:3px;
+    font:500 12.5px var(--sans); letter-spacing:2.2px; text-transform:uppercase; color:#17150F; cursor:pointer;
+    background:linear-gradient(100deg,var(--champagne),#F0E3C4 50%,var(--gold)); background-size:200% 100%;
+    transition:transform .3s, background-position .6s; }
+  button:hover { transform:translateY(-2px); background-position:100% 0; }
+  button::after { content:''; position:absolute; top:0; left:-130%; width:55%; height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);
+    animation:shine 5s ease-in-out infinite; }
+  @keyframes shine { 0%,60% { left:-130% } 86%,100% { left:140% } }
+
+  .reveal { opacity:0; transform:translateY(34px); transition:opacity 1s, transform 1s;
+            transition-timing-function:cubic-bezier(.18,.9,.24,1); }
+  .reveal.in { opacity:1; transform:none; }
+
+  .thanks { padding:26px 0; }
+  .tick { width:60px; height:60px; }
+  .tick circle, .tick path { fill:none; stroke:var(--champagne); stroke-width:1.5;
+    stroke-linecap:round; stroke-linejoin:round; }
+  .tick circle { stroke-dasharray:170; stroke-dashoffset:170; animation:draw 1.1s ease-out forwards; }
+  .tick path { stroke-dasharray:40; stroke-dashoffset:40; animation:draw .5s .8s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset:0 } }
+
+  .foot { text-align:center; color:var(--muted); font-size:11.5px; padding:40px 20px 60px;
+          line-height:2; border-top:1px solid var(--line); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after { animation:none !important; transition:none !important; }
+    .reveal, h1 .w, .portrait { opacity:1 !important; transform:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+
+<div class="top">
+  <div class="b">{{ brand.name }}</div>
+  <a class="l" href="{{ card_url }}" target="_blank">{{ 'Mi tarjeta' if es else 'My card' }}</a>
+</div>
+
+<header class="hero">
+  <div class="aurora"></div>
+  <div>
+    <div class="eyebrow">{{ brand.name }}{% if a.license_no %} · {{ a.license_no }}{% endif %}</div>
+    <h1>{% for w in a.name.split() %}<span class="w" style="animation-delay:{{ 0.25 + loop.index0 * 0.09 }}s">{{ w }}</span>{{ ' ' }}{% endfor %}</h1>
+    <div class="role">{{ a.title or ('Asesora inmobiliaria' if es else 'Realtor') }}</div>
+    {% if a.bio %}<p class="bio">{{ a.bio }}</p>{% endif %}
+    {% if a.areas %}
+    <div class="areas">{% for z in a.areas.split(',') %}<span>{{ z.strip() }}</span>{% endfor %}</div>
+    {% endif %}
+    <div class="acts">
+      <a class="gold" href="#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
+      {% if a.whatsapp %}<a class="ghost" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>
+      {% elif a.phone %}<a class="ghost" href="tel:{{ a.phone }}">{{ a.phone }}</a>{% endif %}
+    </div>
+  </div>
+  <div class="portrait">
+    {% if a.photo %}<img src="{{ a.photo }}" alt="{{ a.name }}">
+    {% else %}<div class="none">{{ a.name.split()|map('first')|join|upper|truncate(3, True, '') }}</div>{% endif %}
+  </div>
+</header>
+
+{% if listings %}
+<div class="wrap">
+  <div class="band reveal">
+    <h2>{{ 'Lo que tengo hoy' if es else 'On the market now' }}</h2>
+    <div class="lead">{{ listings|length }} {{ 'propiedades' if es else 'properties' }}</div>
+    <div class="grid">
+      {% for l in listings %}
+      <div class="card">
+        <div class="shot" style="position:relative">
+          <span class="tag">{{ l.status }}</span>
+          {% if l.photo %}<img src="{{ url_for('public_property_photo', pid=l.id) }}" alt="" loading="lazy">{% endif %}
+        </div>
+        <div class="in">
+          {% if l.price %}<div class="pr">{{ l.price|money }}</div>{% endif %}
+          <div class="ad">{{ l.address or l.title }}{% if l.city %}, {{ l.city }}{% endif %}</div>
+          <div class="mt">
+            {% if l.beds %}{{ l.beds|round|int }} {{ 'rec' if es else 'bd' }}{% endif %}
+            {% if l.baths %} · {{ l.baths|round(1) }} {{ 'baños' if es else 'ba' }}{% endif %}
+            {% if l.sqft %} · {{ l.sqft|round|int }} {{ 'pies²' if es else 'sq ft' }}{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if pages %}
+<div class="wrap">
+  <div class="band reveal">
+    <h2>{{ '¿En qué le puedo ayudar?' if es else 'How can I help?' }}</h2>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
+      {% for g in pages %}
+      <a class="card" style="text-decoration:none" href="{{ url_for('landing_page', slug=g.slug) }}">
+        <div class="in"><div class="pr" style="font-size:21px">{{ g.headline or g.title }}</div>
+          <div class="mt">{{ 'Ver' if es else 'Open' }} →</div></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="wrap" id="talk">
+  <div class="band reveal">
+    {% if thanks %}
+    <div class="thanks">
+      <svg class="tick" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><path d="m20 33 8.5 8.5L44 25"/></svg>
+      <h2>{{ 'Gracias' if es else 'Thank you' }}</h2>
+      <div class="lead">{{ first }} {{ 'le responde en breve.' if es else 'will be in touch shortly.' }}</div>
+    </div>
+    {% else %}
+    <h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
+    <div class="lead">{{ 'Déjeme sus datos y le contesto yo, no una central.' if es
+                        else 'Leave your details and I answer you myself, not a call centre.' }}</div>
+    <form class="ask" method="post">
+      <label for="name">{{ 'Su nombre' if es else 'Your name' }}</label>
+      <input id="name" type="text" name="name" required autocapitalize="words">
+      <label for="phone">{{ 'Teléfono' if es else 'Phone' }}</label>
+      <input id="phone" type="tel" name="phone" inputmode="tel">
+      <label for="email">{{ 'Correo' if es else 'Email' }}</label>
+      <input id="email" type="email" name="email" inputmode="email" autocapitalize="off">
+      <label for="tf">{{ '¿Para cuándo?' if es else 'What is your timing?' }}</label>
+      <select id="tf" name="timeframe"><option value="">—</option>
+        {% for value, text in timeframes %}<option value="{{ value }}">{{ text }}</option>{% endfor %}
+      </select>
+      <label for="msg">{{ '¿Qué está buscando?' if es else 'What are you looking for?' }}</label>
+      <textarea id="msg" name="message"></textarea>
+      <button type="submit">{{ 'Enviar' if es else 'Send it' }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="foot">
+  {{ a.name }}{% if a.license_no %} · {{ a.license_no }}{% endif %}
+  {% if a.phone %}· {{ a.phone }}{% endif %}{% if a.email %} · {{ a.email }}{% endif %}<br>
+  {{ brand.name }}{% if brand.dre %} · {{ brand.dre }}{% endif %}<br>
+  {{ brand.address }}<br>
+  {{ 'Igualdad de Oportunidades de Vivienda' if es else 'Equal Housing Opportunity' }}
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById('bar');
+  addEventListener('scroll', function () {
+    var h = document.body.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%';
+  }, { passive: true });
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var r = document.querySelectorAll('.reveal');
+  if (calm || !('IntersectionObserver' in window)) { r.forEach(function (e) { e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .12 });
+  r.forEach(function (e) { io.observe(e); });
+})();
+</script>
+</body>
+</html>

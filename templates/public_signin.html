@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>{{ oh.address or 'Open house' }} · {{ brand.name }}</title>
+<style>
+  :root { --bg:#F5F1E8; --surface:#FFFDF8; --ink:#151413; --muted:#7B7366; --line:#E5DDCE;
+          --gold:#A88A52; --champagne:#D7C49A; --night:#0E0E0D;
+          --serif:'Cormorant Garamond','Times New Roman',serif;
+          --sans:'Inter',-apple-system,'Helvetica Neue',sans-serif; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.5 var(--sans); }
+  .wrap { max-width:620px; margin:0 auto; padding:28px 18px 60px; }
+  .brandbar { background:var(--night); color:#F7F1E4; padding:18px; text-align:center; }
+  .brandbar .name { font-family:var(--serif); font-size:22px; letter-spacing:2.5px; text-transform:uppercase; }
+  .brandbar .tag { font-size:10px; letter-spacing:2.4px; text-transform:uppercase; color:var(--champagne); margin-top:6px; }
+  .hero { border-radius:4px; overflow:hidden; margin-bottom:22px; background:var(--surface); border:1px solid var(--line); }
+  .hero img { width:100%; display:block; aspect-ratio:16/10; object-fit:cover; }
+  .hero .body { padding:18px 20px; }
+  h1 { font-family:var(--serif); font-weight:500; font-size:30px; line-height:1.15; margin:0; }
+  .sub { color:var(--muted); font-size:14px; margin-top:8px; }
+  .price { font-family:var(--serif); font-size:24px; color:var(--gold); margin-top:10px; }
+  form { background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:22px 20px; }
+  label { display:block; font-size:11px; letter-spacing:1.6px; text-transform:uppercase; color:var(--muted); margin:18px 0 7px; }
+  label:first-child { margin-top:0; }
+  input[type=text], input[type=email], input[type=tel], textarea {
+    width:100%; padding:15px 14px; font:400 17px var(--sans); color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:3px; }
+  input:focus, textarea:focus { outline:none; border-color:var(--gold); }
+  textarea { min-height:76px; resize:vertical; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .choices label { display:block; margin:0; padding:15px 12px; text-align:center; background:#fff;
+    border:1px solid var(--line); border-radius:3px; font-size:14px; letter-spacing:0; text-transform:none;
+    color:var(--ink); cursor:pointer; }
+  .choices input { position:absolute; opacity:0; pointer-events:none; }
+  .choices input:checked + span { font-weight:600; }
+  .choices label:has(input:checked) { border-color:var(--gold); background:#FBF6EB; }
+  button { width:100%; margin-top:26px; padding:19px; font:500 16px var(--sans); letter-spacing:1.4px;
+    text-transform:uppercase; color:#F7F1E4; background:var(--night); border:0; border-radius:3px; cursor:pointer; }
+  .foot { text-align:center; color:var(--muted); font-size:12px; margin-top:26px; line-height:1.7; }
+  .thanks { background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:56px 24px; text-align:center; }
+  .thanks h2 { font-family:var(--serif); font-weight:500; font-size:36px; margin:0 0 12px; }
+  .thanks p { color:var(--muted); margin:0; }
+  .again { display:inline-block; margin-top:30px; padding:15px 28px; border:1px solid var(--line);
+    border-radius:3px; color:var(--ink); text-decoration:none; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="brandbar">
+  <div class="name">{{ brand.name }}</div>
+  <div class="tag">{{ brand.tagline }}</div>
+</div>
+<div class="wrap">
+{% if thanks %}
+  <div class="thanks">
+    <h2>Thank you</h2>
+    <p>{{ oh.agent_name or brand.broker }} will be in touch.{% if oh.agent_phone %}<br>{{ oh.agent_phone }}{% endif %}</p>
+    <a class="again" href="{{ url_for('open_house_signin', token=oh.token) }}">Next visitor</a>
+  </div>
+  <script>setTimeout(function(){ location.href = "{{ url_for('open_house_signin', token=oh.token) }}"; }, 8000);</script>
+{% else %}
+  <div class="hero">
+    {% if oh.photo %}<img src="{{ url_for('public_image', name=oh.photo) }}" alt="">{% endif %}
+    <div class="body">
+      <h1>{{ oh.address or oh.title or 'Open house' }}</h1>
+      <div class="sub">{{ oh.city or '' }}{% if oh.starts %} · Open house {{ oh.starts|nice_date }}{% endif %}</div>
+      {% if oh.price %}<div class="price">{{ oh.price|money }}</div>{% endif %}
+    </div>
+  </div>
+
+  <form method="post" autocomplete="off">
+    <label for="name">Your name</label>
+    <input id="name" type="text" name="name" required autofocus autocapitalize="words">
+
+    <label for="phone">Phone</label>
+    <input id="phone" type="tel" name="phone" inputmode="tel">
+
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" inputmode="email" autocapitalize="off">
+
+    <label>When are you looking to move?</label>
+    <div class="choices">
+      {% for value, text in timeframes %}
+      <label><input type="radio" name="timeframe" value="{{ value }}"><span>{{ text }}</span></label>
+      {% endfor %}
+    </div>
+
+    <label>Are you working with an agent?</label>
+    <div class="choices">
+      <label><input type="radio" name="working_with_agent" value="no" checked><span>No</span></label>
+      <label><input type="radio" name="working_with_agent" value="yes"><span>Yes</span></label>
+    </div>
+
+    <label for="notes">Anything we should know?</label>
+    <textarea id="notes" name="notes"></textarea>
+
+    <button type="submit">Sign in</button>
+  </form>
+
+  <div class="foot">
+    {{ oh.agent_name or brand.broker }}{% if oh.license_no %} · {{ oh.license_no }}{% endif %}<br>
+    {{ brand.name }}{% if brand.phone %} · {{ brand.phone }}{% endif %}<br>
+    We will only use what you write here to follow up about real estate.
+  </div>
+{% endif %}
+</div>
+</body>
+</html>

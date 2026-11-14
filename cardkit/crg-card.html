@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juan Pablo Constain | Constain Realty Group</title>
+<meta name="description" content="Licensed Real Estate Broker in Miami. Buy, sell and invest. Save the contact, WhatsApp, call or e-mail.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#111111">
+<meta property="og:title" content="Juan Pablo Constain | Constain Realty Group">
+<meta property="og:description" content="Broker · Miami Real Estate · Buy, Sell & Invest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#111111; --ink2:#1c1c1c; --ivory:#faf7f1; --sand:#f1ebdf; --line:#e3dacb; --muted:#7c7466;
+    --gold:#b08d57; --gold2:#d4b47c;
+    --serif:'Cormorant Garamond',Georgia,serif; --sans:'Manrope',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--ink)}
+  body{font-family:var(--sans);color:var(--ink);min-height:100vh;
+    background:radial-gradient(900px 500px at 50% -10%,#2a251d 0%,var(--ink) 65%);
+    padding:calc(18px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));}
+  .wrap{max-width:440px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#fff}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{width:34px;height:34px}
+  .brand div{font:600 19px/1 var(--serif);letter-spacing:.02em}
+  .brand small{display:block;font:600 8.5px var(--sans);letter-spacing:.3em;color:var(--gold2);margin-top:3px}
+  .lang{display:flex;border:1px solid #ffffff2a;border-radius:99px;overflow:hidden}
+  .lang button{background:none;border:0;color:#ffffff99;font:600 11px var(--sans);padding:6px 10px;cursor:pointer;letter-spacing:.06em}
+  .lang button.on{background:var(--gold);color:#fff}
+  .card{background:var(--ivory);border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -25px #000c}
+  .hero{position:relative;height:150px;background:linear-gradient(160deg,#1d1a15,#2f2a21 55%,#4a3f2c);overflow:hidden}
+  .hero svg.sky{position:absolute;inset:0;width:100%;height:100%}
+  .tag{position:absolute;top:14px;left:14px;background:var(--ivory);color:var(--ink);font:700 9.5px var(--sans);letter-spacing:.2em;padding:6px 10px;border-radius:99px;display:flex;gap:6px;align-items:center}
+  .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#2e9e5b}
+  .mls{position:absolute;top:14px;right:14px;color:#ffffffb0;font:600 9.5px var(--sans);letter-spacing:.16em;text-align:right}
+  .mls b{display:block;color:#fff;font-size:11px;letter-spacing:.1em}
+  .profile{padding:0 18px;margin-top:-48px;position:relative;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .avatar{width:96px;height:96px;border-radius:14px;flex:none;border:4px solid var(--ivory);background:linear-gradient(135deg,#2a251d,#111);
+    display:grid;place-items:center;color:var(--gold2);font:600 32px var(--serif);overflow:hidden;box-shadow:0 10px 25px -10px #0008}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .who{padding-top:2px}
+  .name{font:700 27px/1 var(--serif);letter-spacing:.005em}
+  .role{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+  .bio{padding:16px 18px 0;font-size:14px;line-height:1.55;color:#3d3830}
+  .primary{margin:18px 18px 0;display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 36px);
+    background:var(--ink);color:#fff;border:0;border-radius:12px;padding:15px;font:700 14.5px var(--sans);cursor:pointer;text-decoration:none;letter-spacing:.02em}
+  .primary svg{width:18px;height:18px;color:var(--gold2)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 18px 0}
+  .act{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;
+    text-decoration:none;color:var(--ink);font:600 11px var(--sans);cursor:pointer}
+  .act svg{width:21px;height:21px}
+  .act.wa svg{color:#1faa59}
+  .act:active,.primary:active,.cta:active{transform:scale(.98)}
+  .ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 18px 0}
+  .cta{border:1px solid var(--gold);color:var(--ink);background:transparent;border-radius:12px;padding:12px 8px;font:700 12.5px var(--sans);text-decoration:none;text-align:center;cursor:pointer}
+  .cta span{display:block;font:500 10.5px var(--sans);color:var(--muted);margin-top:2px}
+  .sheet-spec{margin:20px 18px 0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .spec-h{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--sand);border-bottom:1px solid var(--line);font:700 10px var(--sans);letter-spacing:.2em;color:var(--muted)}
+  .spec-h b{color:var(--ink)}
+  .specs{display:grid;grid-template-columns:1fr 1fr}
+  .sp{padding:11px 14px;border-bottom:1px solid var(--line)}
+  .sp.l{border-right:1px solid var(--line)}
+  .sp.w{grid-column:1/-1}
+  .sp:last-child{border-bottom:0}
+  .lbl{font:700 9px var(--sans);letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  .val{font-size:12.5px;font-weight:600;margin-top:3px;overflow-wrap:anywhere}
+  .val a{color:inherit}
+  .section{padding:24px 18px 0}
+  .h{font:600 20px var(--serif);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .h::after{content:"";flex:1;height:1px;background:var(--line)}
+  .svc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .s{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 12px}
+  .s svg{width:22px;height:22px;color:var(--gold)}
+  .s b{display:block;font-size:13.5px;margin-top:7px}
+  .s small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .areas{display:flex;flex-wrap:wrap;gap:6px}
+  .area{background:var(--sand);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:600}
+  .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .badge{background:var(--ink);color:#fff;border-radius:12px;padding:13px 6px;text-align:center}
+  .badge b{display:block;font:600 17px var(--serif);color:var(--gold2)}
+  .badge small{font-size:10px;opacity:.75;letter-spacing:.04em}
+  .legal{margin-top:24px;background:var(--sand);border-top:1px solid var(--line);padding:14px 16px;display:flex;gap:12px;align-items:center}
+  .legal p{flex:1;font-size:10.5px;line-height:1.5;color:var(--muted)}
+  .legal p b{color:var(--ink)}
+  .eho{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-weight:700;color:var(--ink);font-size:9.5px;letter-spacing:.06em}
+  .eho svg{width:16px;height:16px}
+  .qrbtn{flex:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:700 10px var(--sans);letter-spacing:.1em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink)}
+  .qrbtn svg{width:22px;height:22px}
+  .foot{color:#ffffff80;text-align:center;font-size:11.5px;margin-top:18px;line-height:1.6}
+  .foot b{color:#fff;font:600 15px var(--serif);letter-spacing:.04em}
+  .modal{position:fixed;inset:0;background:#111c;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal.on{display:flex}
+  .msheet{background:var(--ivory);border-radius:18px;padding:22px;max-width:320px;width:100%;text-align:center}
+  .msheet h3{font:700 21px var(--serif);margin-bottom:4px}
+  .msheet p{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  #qr{display:flex;justify-content:center;margin:0 auto 14px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px;width:fit-content}
+  .btns{display:flex;gap:8px}
+  .btns button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px;font:700 13px var(--sans);cursor:pointer}
+  .btns button.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--gold);color:#fff;
+    padding:10px 16px;border-radius:99px;font:600 13px var(--sans);opacity:0;transition:.25s;z-index:20}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" fill="none"><rect x=".5" y=".5" width="33" height="33" rx="8" stroke="#d4b47c"/><path d="M8 25V15l9-7 9 7v10" stroke="#d4b47c" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 25v-6h6v6" stroke="#d4b47c" stroke-width="1.8"/></svg>
+      <div>Constain Realty<small>GROUP · MIAMI</small></div>
+    </div>
+    <div class="lang"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+  </div>
+
+  <article class="card">
+    <div class="hero">
+      <svg class="sky" viewBox="0 0 440 150" preserveAspectRatio="xMidYMax slice">
+        <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d4b47c" stop-opacity=".35"/><stop offset="1" stop-color="#d4b47c" stop-opacity="0"/></linearGradient></defs>
+        <circle cx="330" cy="62" r="34" fill="#d4b47c" opacity=".18"/>
+        <g fill="#0f0d0a" opacity=".85">
+          <rect x="18" y="78" width="26" height="72"/><rect x="48" y="52" width="22" height="98"/><rect x="74" y="88" width="30" height="62"/>
+          <rect x="108" y="36" width="20" height="114"/><path d="M132 150V60l14-14 14 14v90z"/><rect x="164" y="74" width="28" height="76"/>
+          <rect x="196" y="22" width="24" height="128"/><rect x="224" y="58" width="22" height="92"/><rect x="250" y="84" width="34" height="66"/>
+          <rect x="288" y="44" width="20" height="106"/><rect x="312" y="70" width="28" height="80"/><rect x="344" y="30" width="22" height="120"/>
+          <rect x="370" y="80" width="26" height="70"/><rect x="400" y="60" width="24" height="90"/>
+        </g>
+        <g fill="#d4b47c" opacity=".55">
+          <rect x="200" y="32" width="3" height="3"/><rect x="210" y="44" width="3" height="3"/><rect x="113" y="50" width="3" height="3"/><rect x="348" y="42" width="3" height="3"/>
+          <rect x="356" y="60" width="3" height="3"/><rect x="54" y="66" width="3" height="3"/><rect x="292" y="58" width="3" height="3"/><rect x="230" y="72" width="3" height="3"/>
+        </g>
+        <rect y="138" width="440" height="12" fill="url(#w)"/>
+      </svg>
+      <div class="tag" data-t="status"></div>
+      <div class="mls"><span data-t="lic"></span><b id="licNo"></b></div>
+    </div>
+
+    <div class="profile">
+      <div class="avatar" id="avatar"></div>
+      <div class="who">
+        <div class="name" id="name"></div>
+        <div class="role" data-t="role"></div>
+      </div>
+    </div>
+    <p class="bio" data-t="bio"></p>
+
+    <button class="primary" id="saveBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+      <span data-t="save"></span>
+    </button>
+
+    <div class="grid">
+      <a class="act wa" id="waBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.2-.4-4.5-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>WhatsApp</a>
+      <a class="act" id="callBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span data-t="call"></span></a>
+      <a class="act" id="mailBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>E-mail</a>
+      <button class="act" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span data-t="share"></span></button>
+    </div>
+    <div class="ctas">
+      <a class="cta" id="searchBtn" target="_blank" rel="noopener"><span data-t="c1a" style="font:700 12.5px var(--sans);color:var(--ink);margin:0"></span><span data-t="c1b"></span></a>
+      <a class="cta" id="valBtn" target="_blank" rel="noopener"><span data-t="c2a" style="font:700 12.5px var(--sans);color:var(--ink);margin:0"></span><span data-t="c2b"></span></a>
+    </div>
+
+    <div class="sheet-spec">
+      <div class="spec-h"><span data-t="specH"></span><b>CRG</b></div>
+      <div class="specs">
+        <div class="sp l"><div class="lbl" data-t="sType"></div><div class="val" data-t="sTypeV"></div></div>
+        <div class="sp"><div class="lbl" data-t="sLang"></div><div class="val">English · Español</div></div>
+        <div class="sp l"><div class="lbl">Mobile</div><div class="val" id="fPhone"></div></div>
+        <div class="sp"><div class="lbl">Instagram</div><div class="val" id="fIg"></div></div>
+        <div class="sp w"><div class="lbl">E-mail</div><div class="val" id="fMail"></div></div>
+        <div class="sp w"><div class="lbl" data-t="sOffice"></div><div class="val" id="fAddr"></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="h" data-t="hServices"></div>
+      <div class="svc" id="services"></div>
+    </div>
+
+    <div class="section">
+      <div class="h" data-t="hAreas"></div>
+      <div class="areas" id="areas"></div>
+    </div>
+
+    <div class="section">
+      <div class="h" data-t="hWhy"></div>
+      <div class="badges" id="badges"></div>
+    </div>
+
+    <div class="legal">
+      <p><b id="legalName"></b><br><span id="legalLine"></span><br>
+        <span class="eho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9H3z"/><path d="M8 13h8M8 16h8"/></svg>EQUAL HOUSING OPPORTUNITY</span></p>
+      <button class="qrbtn" id="qrBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR</button>
+    </div>
+  </article>
+
+  <div class="foot"><b>Constain Realty Group</b><br><span data-t="foot"></span></div>
+<div style="text-align:center;margin-top:10px;font:600 10px/1 var(--mono,var(--sans));letter-spacing:.18em;color:#ffffff70;text-transform:uppercase">Powered by The Glitch Crew</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="msheet">
+    <h3 data-t="qrTitle"></h3><p data-t="qrSub"></p>
+    <div id="qr"></div>
+    <div class="btns"><button id="copyBtn" data-t="copy"></button><button class="dark" id="closeBtn" data-t="close"></button></div>
+  </div>
+</div>
+<div class="modal" id="vmodal">
+  <div class="msheet">
+    <h3 data-t="save"></h3><p data-t="vSub"></p>
+    <div class="btns"><button id="vCopy" data-t="copy"></button><button class="dark" id="vClose" data-t="close"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ============ EDIT YOUR DATA HERE ============ */
+const CARD = {
+  first: "Juan Pablo", last: "Constain",
+  company: "Constain Realty Group",
+  license: "BK3476600",
+  phone: "+13059034791", phoneDisplay: "+1 (305) 903-4791",
+  whatsapp: "13059034791",
+  email: "thebroker@constainrealty.com",
+  website: "https://constainrealty.com",
+  search: "https://constainrealty.com/property-search",
+  valuation: "https://wa.me/13059034791",       // TODO: valuation form link (WhatsApp by default)
+  instagram: "jpconstainrealtor",
+  address: "10850 NW 21st St, Ste 210, Miami, FL 33178",
+  photo: "data:image/webp;base64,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",
+  url: "https://realty.juanpabloconstain.com",
+  areas: ["Downtown Miami","Brickell","Edgewater","Miami Beach","Doral","Coral Gables","Aventura","Sunny Isles"]
+};
+/* ============================================= */
+
+const ICON = {
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14 9l2 2"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>',
+  crane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-2v18M12 7h8l-2 3M4 21h16M8 9v2M8 14v2"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>'
+};
+const T = {
+  es:{status:"ACTIVO",lic:"LICENCIA FL",role:"Broker & Fundador",
+    bio:"Te acompaño a comprar, vender e invertir en Miami con estrategia, números claros y negociación firme. Especialista en compradores e inversionistas internacionales.",
+    save:"Guardar contacto",call:"Llamar",share:"Compartir",
+    c1a:"Buscar propiedades",c1b:"Inventario MLS",c2a:"¿Cuánto vale tu casa?",c2b:"Valuación sin costo",
+    specH:"FICHA DEL BROKER",sType:"Licencia",sTypeV:"Real Estate Broker · FL",sLang:"Idiomas",sOffice:"Oficina",
+    hServices:"Servicios",hAreas:"Zonas",hWhy:"Por qué CRG",
+    svc:[["key","Compra","Representación del comprador"],["tag","Venta","Estrategia de precio y marketing"],["chart","Inversión","Análisis de ROI y cash flow"],["crane","Preconstrucción","Acceso a nuevos desarrollos"],["globe","Compradores extranjeros","Estructura y cierre a distancia"],["home","Alquileres","Arrendamiento y administración"]],
+    badges:[["FL","Broker licenciado"],["EN/ES","Bilingüe"],["ROI","Enfoque inversor"]],
+    foot:"Bienes raíces · Miami, Florida",qrTitle:"Escanea para guardar",qrSub:"Apunta la cámara al código para abrir esta tarjeta.",copy:"Copiar",close:"Cerrar",
+    copied:"Copiado",saved:"Contacto descargado",noshare:"Link copiado para compartir",vSub:"Esta vista previa no permite descargar archivos. Copia los datos o abre la tarjeta desde su dominio final."},
+  en:{status:"ACTIVE",lic:"FL LICENSE",role:"Broker & Founder",
+    bio:"I help you buy, sell and invest in Miami with strategy, clear numbers and firm negotiation. Specialized in international buyers and investors.",
+    save:"Save contact",call:"Call",share:"Share",
+    c1a:"Search properties",c1b:"MLS inventory",c2a:"What's my home worth?",c2b:"Free valuation",
+    specH:"BROKER SPEC SHEET",sType:"License",sTypeV:"Real Estate Broker · FL",sLang:"Languages",sOffice:"Office",
+    hServices:"Services",hAreas:"Areas",hWhy:"Why CRG",
+    svc:[["key","Buy","Buyer representation"],["tag","Sell","Pricing strategy & marketing"],["chart","Invest","ROI & cash flow analysis"],["crane","Pre-construction","Access to new developments"],["globe","Foreign buyers","Structuring & remote closings"],["home","Rentals","Leasing & management"]],
+    badges:[["FL","Licensed Broker"],["EN/ES","Bilingual"],["ROI","Investor-focused"]],
+    foot:"Real Estate · Miami, Florida",qrTitle:"Scan to save",qrSub:"Point your camera at the code to open this card.",copy:"Copy",close:"Close",
+    copied:"Copied",saved:"Contact downloaded",noshare:"Link copied to share",vSub:"This preview can't download files. Copy the details or open the card from its final domain."}
+};
+let lang = (navigator.language||"es").toLowerCase().startsWith("es") ? "es" : "en";
+try{ const s=localStorage.getItem("crgLang"); if(s) lang=s; }catch(e){}
+
+const $ = id => document.getElementById(id);
+const full = CARD.first+" "+CARD.last;
+const pageUrl = () => CARD.url || location.href.split("#")[0];
+
+function render(){
+  const t=T[lang]; document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{ if(typeof t[el.dataset.t]==="string") el.textContent=t[el.dataset.t]; });
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+  $("services").innerHTML = t.svc.map(s=>`<div class="s">${ICON[s[0]]}<b>${s[1]}</b><small>${s[2]}</small></div>`).join("");
+  $("badges").innerHTML = t.badges.map(b=>`<div class="badge"><b>${b[0]}</b><small>${b[1]}</small></div>`).join("");
+}
+function init(){
+  $("name").textContent=full; $("licNo").textContent=CARD.license;
+  $("avatar").innerHTML = CARD.photo ? `<img src="${CARD.photo}" alt="${full}">` : (full.split(" ").filter(Boolean).map(w => w[0]).slice(0, 3).join("").toUpperCase() || "JPC");
+  $("fPhone").innerHTML=`<a href="tel:${CARD.phone}">${CARD.phoneDisplay}</a>`;
+  $("fMail").innerHTML=`<a href="mailto:${CARD.email}">${CARD.email}</a>`;
+  $("fAddr").textContent=CARD.address;
+  $("fIg").innerHTML = CARD.instagram ? `<a href="https://instagram.com/${CARD.instagram}" target="_blank" rel="noopener">@${CARD.instagram}</a>` : "—";
+  $("waBtn").href="https://wa.me/"+CARD.whatsapp; $("callBtn").href="tel:"+CARD.phone; $("mailBtn").href="mailto:"+CARD.email;
+  $("searchBtn").href=CARD.search; $("valBtn").href=CARD.valuation;
+  $("areas").innerHTML = CARD.areas.map(a=>`<span class="area">${a}</span>`).join("");
+  $("legalName").textContent=CARD.company+" · Licensed Real Estate Broker";
+  $("legalLine").textContent=CARD.address+" · Lic. "+CARD.license;
+  render();
+}
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }
+async function copy(text,m){ try{ await navigator.clipboard.writeText(text); toast(m); }catch(e){ toast(text); } }
+function vcard(){
+  return ["BEGIN:VCARD","VERSION:3.0",`N:${CARD.last};${CARD.first};;;`,`FN:${full}`,`ORG:${CARD.company}`,
+    `TITLE:${lang==="es"?"Broker & Fundador":"Broker & Founder"}`,`TEL;TYPE=CELL,VOICE:${CARD.phone}`,`EMAIL;TYPE=WORK:${CARD.email}`,
+    `URL:${CARD.website}`,`ADR;TYPE=WORK:;;${CARD.address};;;;`,`NOTE:Licensed Real Estate Broker · ${CARD.license} · Buy · Sell · Invest`,"END:VCARD"].join("\r\n");
+}
+const inViewer = !!(window.claude && claude.use);
+const dlP = inViewer ? Promise.race([claude.use("downloads").catch(()=>null), new Promise(r=>setTimeout(()=>r(null),8000))]) : Promise.resolve(null);
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+$("saveBtn").onclick = async ()=>{
+  const fname=full.replace(/\s+/g,"_")+"_CRG.vcf", data=vcard();
+  if(inViewer){ const dl=await dlP;
+    if(dl){ try{ await dl.save({filename:fname,data}); toast(T[lang].saved); }catch(e){} return; }
+    $("vmodal").classList.add("on"); return; }
+  if(isIOS){ location.href="data:text/vcard;charset=utf-8,"+encodeURIComponent(data); return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"text/vcard;charset=utf-8"}));
+  a.download=fname; document.body.appendChild(a); a.click(); a.remove(); toast(T[lang].saved);
+};
+$("vCopy").onclick=()=>copy(full+"\n"+CARD.company+"\n"+CARD.phoneDisplay+"\n"+CARD.email+"\n"+CARD.website,T[lang].copied);
+$("vClose").onclick=()=>$("vmodal").classList.remove("on");
+$("shareBtn").onclick=async()=>{
+  try{ if(navigator.share){ await navigator.share({title:full+" | Constain Realty Group",text:T[lang].role,url:pageUrl()}); return; } }catch(e){ if(e.name==="AbortError") return; }
+  copy(pageUrl(),T[lang].noshare);
+};
+let qrMade=false;
+$("qrBtn").onclick=()=>{ $("modal").classList.add("on");
+  if(!qrMade && window.QRCode){ new QRCode($("qr"),{text:pageUrl(),width:200,height:200,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); qrMade=true; } };
+$("closeBtn").onclick=()=>$("modal").classList.remove("on");
+$("modal").onclick=e=>{ if(e.target.id==="modal") $("modal").classList.remove("on"); };
+$("copyBtn").onclick=()=>copy(pageUrl(),T[lang].copied);
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{ lang=b.dataset.l; try{localStorage.setItem("crgLang",lang)}catch(e){} render(); });
+init();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="12e61b4f-ad45-41be-bbef-2e32e3830a54" data-app-host="app.netlify.com" data-account-tier="free"></script>

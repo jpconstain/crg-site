@@ -22,7 +22,12 @@ CREATE TABLE IF NOT EXISTS agents (
 );
 CREATE TABLE IF NOT EXISTS listings (
   id INTEGER PRIMARY KEY, agent_slug TEXT, category TEXT, status TEXT, title TEXT, address TEXT,
-  city TEXT, price REAL, beds REAL, baths REAL, sqft REAL, description TEXT, photo TEXT
+  city TEXT, neighborhood TEXT, property_type TEXT, year_built INTEGER,
+  price REAL, beds REAL, baths REAL, sqft REAL, description TEXT, photo TEXT
+);
+CREATE TABLE IF NOT EXISTS market (
+  period TEXT, area TEXT, median_price REAL, closed_sales INTEGER, days_on_market REAL,
+  months_inventory REAL, ppsf REAL, PRIMARY KEY (period, area)
 );
 CREATE TABLE IF NOT EXISTS pages (
   slug TEXT PRIMARY KEY, kind TEXT, title TEXT, agent_slug TEXT, headline TEXT, subhead TEXT,
@@ -52,10 +57,23 @@ def conn():
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+# Columns added after the first sites were already running
+MIGRATIONS = {
+    'listings': [('neighborhood', 'TEXT'), ('property_type', 'TEXT'), ('year_built', 'INTEGER')],
+    'agents': [('position', 'INTEGER DEFAULT 0')],
+    'leads': [('asked', 'TEXT')],
+}
+
+
 def init():
     os.makedirs(PHOTO_DIR, exist_ok=True)
     c = conn()
     c.executescript(SCHEMA)
+    for table, cols in MIGRATIONS.items():
+        have = {r[1] for r in c.execute(f'PRAGMA table_info({table})')}
+        for col, ddl in cols:
+            if col not in have:
+                c.execute(f'ALTER TABLE {table} ADD COLUMN {col} {ddl}')
     c.commit()
     empty = not c.execute('SELECT 1 FROM agents LIMIT 1').fetchone()
     c.close()
@@ -120,6 +138,8 @@ def brand():
 TABLES = {
     'agents': 'slug', 'listings': 'id', 'pages': 'slug', 'open_houses': 'token',
 }
+# market rows have a two-part key, so they are replaced wholesale instead
+
 
 
 def publish(bundle):
@@ -127,6 +147,13 @@ def publish(bundle):
     c = conn()
     for key, value in (bundle.get('office') or {}).items():
         c.execute('INSERT OR REPLACE INTO office (key, value) VALUES (?,?)', (key, str(value)))
+    if bundle.get('market') is not None:
+        c.execute('DELETE FROM market')
+        for r in bundle['market']:
+            c.execute('INSERT OR REPLACE INTO market (period, area, median_price, closed_sales, '
+                      'days_on_market, months_inventory, ppsf) VALUES (?,?,?,?,?,?,?)',
+                      [r.get(k) for k in ('period', 'area', 'median_price', 'closed_sales',
+                                          'days_on_market', 'months_inventory', 'ppsf')])
     for table, pk in TABLES.items():
         rows = bundle.get(table)
         if rows is None:

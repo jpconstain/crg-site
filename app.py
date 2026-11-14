@@ -21,6 +21,7 @@ from datetime import datetime
 from flask import (Flask, abort, redirect, render_template, request, send_file, url_for)
 
 import cards
+import charts
 import store
 
 app = Flask(__name__)
@@ -37,7 +38,8 @@ TIMEFRAME_HEAT = {'now': 'hot', '3m': 'hot', '6m': 'warm', 'look': 'cold'}
 
 
 def lang():
-    return 'en' if request.args.get('lang') == 'en' else SITE_LANG
+    chosen = request.args.get('lang') or request.cookies.get('lang')
+    return chosen if chosen in ('es', 'en') else SITE_LANG
 
 
 def timeframes():
@@ -95,6 +97,31 @@ def agent_by_host():
     return store.q('SELECT * FROM agents WHERE slug=?', (parts[0],), one=True)
 
 
+def market_for_home():
+    """The area with the longest run of months is the one the front page talks about."""
+    areas = store.q('SELECT area, COUNT(*) n FROM market GROUP BY area ORDER BY n DESC LIMIT 1')
+    if not areas:
+        return None
+    area = areas[0]['area']
+    rows = [dict(r) for r in store.q('SELECT * FROM market WHERE area=? ORDER BY period', (area,))]
+    rows = rows[-13:]
+    es = lang() == 'es'
+    return {'area': area, 'rows': rows, 'snapshot': charts.snapshot(rows),
+            'price': charts.series(rows, 'median_price'),
+            'sales': charts.bars(rows, 'closed_sales'),
+            'labels': [charts.label(r['period'], es) for r in rows]}
+
+
+@app.route('/lang/<code>')
+def set_lang(code):
+    """Each visitor chooses; the choice rides in a cookie, not in the address."""
+    back = request.referrer or url_for('home')
+    r = redirect(back)
+    r.set_cookie('lang', 'en' if code == 'en' else 'es', max_age=60 * 60 * 24 * 365,
+                 samesite='Lax')
+    return r
+
+
 @app.route('/', methods=['GET', 'POST'])
 def home():
     a = agent_by_host()
@@ -103,10 +130,22 @@ def home():
     if request.method == 'POST':
         take_lead(kind='office', source='La página de la oficina' if lang() == 'es' else 'The office page')
         return redirect(url_for('home', thanks=1))
+    listings = store.q('SELECT * FROM listings ORDER BY price DESC')
     agents = store.q('SELECT * FROM agents ORDER BY is_broker DESC, position, name')
-    listings = store.q('SELECT * FROM listings ORDER BY price DESC LIMIT 9')
-    return render_template('home.html', agents=agents, listings=listings,
-                           timeframes=timeframes(), thanks=request.args.get('thanks'))
+    places = []
+    for l in listings:
+        for p in (l['neighborhood'], l['city']):
+            if p and p not in places:
+                places.append(p)
+    for ag in agents:
+        for p in (ag['areas'] or '').split(','):
+            p = p.strip()
+            if p and p not in places:
+                places.append(p)
+    return render_template('home.html', agents=agents, listings=listings, places=places,
+                           market=market_for_home(), timeframes=timeframes(),
+                           thanks=request.args.get('thanks'),
+                           closed=store.office('closed_year'), volume=store.office('volume_year'))
 
 
 # ── A realtor's page ─────────────────────────────────────────────────────────

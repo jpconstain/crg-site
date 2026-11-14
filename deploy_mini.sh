@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 rsync -az --delete \
   --exclude 'venv/' --exclude '__pycache__/' --exclude '*.pyc' \
-  --exclude 'site.db*' --exclude '/photos/' --exclude '.git/' \
+  --exclude '/data/' --exclude 'site.db*' --exclude '/photos/' --exclude '.git/' \
   ./ mini:~/apps/crg-site/
 ssh mini 'launchctl kickstart -k gui/$(id -u)/com.constain.crgsite 2>/dev/null || true
           sleep 3

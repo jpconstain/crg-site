@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>{{ oh.address or 'Open house' }} · {{ brand.name }}</title>
 <style>
-  :root { --bg:#F5F1E8; --surface:#FFFDF8; --ink:#151413; --muted:#7B7366; --line:#E5DDCE;
-          --gold:#A88A52; --champagne:#D7C49A; --night:#0E0E0D;
+  :root { --bg:#06101C; --surface:#0B1726; --ink:#F3EEE1; --muted:rgba(243,238,225,.56); --line:rgba(201,169,106,.22);
+          --gold:#B4902F; --champagne:#E2CB92; --night:#06101C;
           --serif:'Cormorant Garamond','Times New Roman',serif;
           --sans:'Inter',-apple-system,'Helvetica Neue',sans-serif; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.5 var(--sans); }
   .wrap { max-width:620px; margin:0 auto; padding:28px 18px 60px; }
-  .brandbar { background:var(--night); color:#F7F1E4; padding:18px; text-align:center; }
+  .brandbar { background:var(--night); color:#F3EEE1; padding:18px; text-align:center; }
   .brandbar .name { font-family:var(--serif); font-size:22px; letter-spacing:2.5px; text-transform:uppercase; }
   .brandbar .tag { font-size:10px; letter-spacing:2.4px; text-transform:uppercase; color:var(--champagne); margin-top:6px; }
   .hero { border-radius:4px; overflow:hidden; margin-bottom:22px; background:var(--surface); border:1px solid var(--line); }
@@ -26,18 +26,21 @@
   label:first-child { margin-top:0; }
   input[type=text], input[type=email], input[type=tel], textarea {
     width:100%; padding:15px 14px; font:400 17px var(--sans); color:var(--ink);
-    background:#fff; border:1px solid var(--line); border-radius:3px; }
+    background:rgba(243,238,225,.05); border:1px solid var(--line); border-radius:3px; }
   input:focus, textarea:focus { outline:none; border-color:var(--gold); }
   textarea { min-height:76px; resize:vertical; }
   .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .choices label { display:block; margin:0; padding:15px 12px; text-align:center; background:#fff;
+  .choices label { display:block; margin:0; padding:15px 12px; text-align:center; background:rgba(243,238,225,.05);
     border:1px solid var(--line); border-radius:3px; font-size:14px; letter-spacing:0; text-transform:none;
     color:var(--ink); cursor:pointer; }
   .choices input { position:absolute; opacity:0; pointer-events:none; }
   .choices input:checked + span { font-weight:600; }
-  .choices label:has(input:checked) { border-color:var(--gold); background:#FBF6EB; }
-  button { width:100%; margin-top:26px; padding:19px; font:500 16px var(--sans); letter-spacing:1.4px;
-    text-transform:uppercase; color:#F7F1E4; background:var(--night); border:0; border-radius:3px; cursor:pointer; }
+  .choices label:has(input:checked) { border-color:var(--champagne); background:rgba(226,203,146,.14); }
+  button { width:100%; margin-top:26px; padding:19px; font:500 15px var(--sans); letter-spacing:2px;
+    text-transform:uppercase; color:#07121F; border:0; border-radius:3px; cursor:pointer;
+    background:linear-gradient(100deg,var(--champagne),#F2E3B8 50%,var(--gold)); background-size:200% 100%;
+    transition:background-position .6s; }
+  button:hover { background-position:100% 0; }
   .foot { text-align:center; color:var(--muted); font-size:12px; margin-top:26px; line-height:1.7; }
   .thanks { background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:56px 24px; text-align:center; }
   .thanks h2 { font-family:var(--serif); font-weight:500; font-size:36px; margin:0 0 12px; }

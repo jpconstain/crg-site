@@ -1,0 +1,74 @@
+{% macro palm(x, base, h, lean=0, color='#061120', w=4) -%}
+{% set cx = x + lean %}{% set cy = base - h %}
+<g stroke="{{ color }}" fill="none" stroke-linecap="round">
+  <path d="M{{ x }} {{ base }} Q{{ x + lean * 0.2 }} {{ base - h * 0.55 }} {{ cx }} {{ cy }}" stroke-width="{{ w }}"/>
+  <path d="M{{ cx }} {{ cy }} q-26 -14 -58 6" stroke-width="{{ w * 0.8 }}"/>
+  <path d="M{{ cx }} {{ cy }} q-22 -26 -50 -22" stroke-width="{{ w * 0.8 }}"/>
+  <path d="M{{ cx }} {{ cy }} q-4 -24 -18 -34" stroke-width="{{ w * 0.8 }}"/>
+  <path d="M{{ cx }} {{ cy }} q14 -26 40 -26" stroke-width="{{ w * 0.8 }}"/>
+  <path d="M{{ cx }} {{ cy }} q28 -12 58 8" stroke-width="{{ w * 0.8 }}"/>
+  <path d="M{{ cx }} {{ cy }} q24 2 40 30" stroke-width="{{ w * 0.7 }}"/>
+  <path d="M{{ cx }} {{ cy }} q-24 4 -36 30" stroke-width="{{ w * 0.7 }}"/>
+</g>
+{%- endmacro %}
+
+{% macro skyline(width=520, height=220, sun=True) -%}
+<svg viewBox="0 0 {{ width }} {{ height }}" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" class="palms">
+  {% if sun %}<circle cx="{{ width * 0.52 }}" cy="{{ height * 0.78 }}" r="{{ height * 0.3 }}" fill="#F0DCAC" opacity=".45"/>{% endif %}
+  <path d="M0 {{ height - 26 }} C{{ width*0.2 }} {{ height - 52 }} {{ width*0.38 }} {{ height - 30 }} {{ width*0.55 }} {{ height - 44 }} S{{ width*0.85 }} {{ height - 34 }} {{ width }} {{ height - 50 }} V{{ height }} H0Z" fill="#0D2038" opacity=".55"/>
+  <path d="M0 {{ height - 12 }} C{{ width*0.3 }} {{ height - 22 }} {{ width*0.6 }} {{ height - 8 }} {{ width }} {{ height - 20 }} V{{ height }} H0Z" fill="#061120"/>
+  {{ palm(width*0.62, height, height*0.86, 14) }}
+  {{ palm(width*0.74, height, height*0.62, -10, w=3.4) }}
+  {{ palm(width*0.88, height, height*0.95, 8, w=4.2) }}
+  {{ palm(width*0.97, height, height*0.5, -6, w=3) }}
+</svg>
+{%- endmacro %}
+
+{% macro stage_pill(stage, STAGE_LABEL) -%}
+<span class="pill {{ 'gold' if stage == 'escrow' else 'ok' if stage == 'closed' else 'dark' if stage == 'offer' else '' }}">{{ STAGE_LABEL[stage] }}</span>
+{%- endmacro %}
+
+{% macro entry_status(s) -%}
+{% if s == 'posted' %}<span class="pill ok">Posted</span>
+{% elif s == 'pending_approval' %}<span class="pill warn">Awaiting approval</span>
+{% elif s == 'pending_deposit' %}<span class="pill warn">To deposit</span>
+{% elif s == 'rejected' %}<span class="pill bad">Rejected</span>
+{% else %}<span class="pill">{{ s }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro property_art(p) -%}
+{% set skies = [('#061322','#17395E','#C9A253'), ('#081A2E','#1B4066','#D2B06A'), ('#071527','#1C4670','#DCBE7A'), ('#071829','#17405F','#D8B96F'), ('#05101D','#163A60','#CCA659')] %}
+{% set sky = skies[p.id % 5] %}
+{% set gid = 'g' ~ p.id %}
+<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" class="art" aria-hidden="true">
+  <defs><linearGradient id="{{ gid }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ sky[0] }}"/><stop offset=".55" stop-color="{{ sky[1] }}"/><stop offset="1" stop-color="{{ sky[2] }}"/></linearGradient></defs>
+  <rect width="400" height="240" fill="url(#{{ gid }})"/>
+  <circle cx="{{ 120 + (p.id * 37) % 180 }}" cy="190" r="48" fill="#F0DCAC" opacity=".35"/>
+  {% if p.category == 'land' %}
+    <path d="M0 170 C80 120 140 150 200 128 S320 110 400 140 V240 H0Z" fill="#0D2038" opacity=".7"/>
+    <path d="M0 200 C100 172 210 196 400 176 V240 H0Z" fill="#061120"/>
+    <g stroke="#E6CF9B" stroke-width="1.5" opacity=".8"><path d="M120 196v-22M240 186v-22M330 181v-22"/><path d="M120 174h10M240 164h10M330 159h10"/></g>
+    <path d="M120 186 240 176 330 171" stroke="#E6CF9B" stroke-dasharray="4 5" opacity=".6"/>
+  {% elif p.property_type in ('Condo', 'Loft') %}
+    <path d="M0 210 H400 V240 H0Z" fill="#061120"/>
+    <g fill="#061120"><rect x="150" y="60" width="90" height="150"/><rect x="250" y="110" width="60" height="100"/><rect x="95" y="130" width="45" height="80"/></g>
+    <g fill="#E6CF9B" opacity=".75">{% for r in range(6) %}{% for c in range(4) %}<rect x="{{ 160 + c * 20 }}" y="{{ 72 + r * 22 }}" width="10" height="10" opacity="{{ 0.3 + ((r + c + p.id) % 3) * 0.3 }}"/>{% endfor %}{% endfor %}</g>
+    {{ palm(70, 210, 120, 8, w=3.4) }}{{ palm(345, 210, 140, -8, w=3.6) }}
+  {% else %}
+    <path d="M0 205 H400 V240 H0Z" fill="#061120"/>
+    {% if (p.id % 2) == 0 %}
+    <g fill="#061120"><rect x="110" y="140" width="190" height="65"/><rect x="170" y="105" width="150" height="40"/></g>
+    <g fill="#E6CF9B" opacity=".85"><rect x="125" y="155" width="70" height="38"/><rect x="215" y="155" width="70" height="38" opacity=".55"/><rect x="185" y="113" width="120" height="22" opacity=".7"/></g>
+    <rect x="80" y="200" width="250" height="6" fill="#8FA9C4" opacity=".55"/>
+    {% else %}
+    <g fill="#061120"><path d="M105 205V145l55-35 55 35v60z"/><rect x="215" y="150" width="110" height="55"/><path d="M205 152l65-30 65 30z"/></g>
+    <g fill="#E6CF9B" opacity=".8"><path d="M140 205v-30a20 20 0 0 1 40 0v30z"/><rect x="235" y="165" width="22" height="26"/><rect x="280" y="165" width="22" height="26"/></g>
+    {% endif %}
+    {{ palm(60, 205, 150, 10, w=3.6) }}{{ palm(355, 205, 120, -10, w=3.2) }}
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro prop_status(s) -%}
+<span class="pill {{ 'ok' if s in ('Active','Available') else 'gold' if s in ('In escrow','Under contract','Application','Offer submitted') else 'dark' if s == 'Coming soon' else 'warn' if s in ('Touring','Searching') else '' }}">{{ s }}</span>
+{%- endmacro %}

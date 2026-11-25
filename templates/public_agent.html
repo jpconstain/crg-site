@@ -45,7 +45,7 @@
     filter:blur(14px); animation:swirl 28s ease-in-out infinite alternate; }
   @keyframes swirl { from { transform:translate3d(-4%,-2%,0) rotate(0deg) scale(1); }
                      to   { transform:translate3d(4%,3%,0) rotate(9deg) scale(1.14); } }
-  .hero > * { position:relative; z-index:2; }
+  .hero > *:not(.aurora) { position:relative; z-index:2; }   /* the aurora must stay out of the grid */
   .eyebrow { font-size:11px; letter-spacing:3.4px; text-transform:uppercase; color:var(--champagne); }
   h1 { font-family:var(--serif); font-weight:300; font-size:clamp(44px,7.6vw,86px); line-height:.98;
        margin:16px 0 0; letter-spacing:-1.4px; }
@@ -140,7 +140,10 @@
 
 <div class="top">
   <div class="b">{{ brand.name }}</div>
-  <a class="l" href="{{ card_url }}" target="_blank">{{ 'Mi tarjeta' if es else 'My card' }}</a>
+  <div style="display:flex;gap:9px">
+    <a class="l" href="{{ url_for('idx_search', slug=a.slug) }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
+    <a class="l" href="{{ card_url }}" target="_blank">{{ 'Mi tarjeta' if es else 'My card' }}</a>
+  </div>
 </div>
 
 <header class="hero">
@@ -154,13 +157,14 @@
     <div class="areas">{% for z in a.areas.split(',') %}<span>{{ z.strip() }}</span>{% endfor %}</div>
     {% endif %}
     <div class="acts">
-      <a class="gold" href="#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
+      <a class="gold" href="{{ url_for('idx_search', slug=a.slug) }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
+      <a class="ghost" href="#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
       {% if a.whatsapp %}<a class="ghost" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>
       {% elif a.phone %}<a class="ghost" href="tel:{{ a.phone }}">{{ a.phone }}</a>{% endif %}
     </div>
   </div>
   <div class="portrait">
-    {% if a.photo %}<img src="{{ a.photo }}" alt="{{ a.name }}">
+    {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">
     {% else %}<div class="none">{{ a.name.split()|map('first')|join|upper|truncate(3, True, '') }}</div>{% endif %}
   </div>
 </header>

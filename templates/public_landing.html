@@ -260,7 +260,7 @@
       {% endif %}
 
       <div class="agent reveal">
-        {% if p.agent_photo %}<img class="ph" src="{{ p.agent_photo }}" alt="">{% else %}<div class="ph"></div>{% endif %}
+        {% if p.agent_photo %}<img class="ph" src="{{ url_for('public_image', name=p.agent_photo) }}" alt="">{% else %}<div class="ph"></div>{% endif %}
         <div>
           <div class="nm">{{ p.agent_name or brand.broker }}</div>
           <div class="li">{{ p.agent_title or 'Realtor' }}{% if p.license_no %} · {{ p.license_no }}{% endif %}

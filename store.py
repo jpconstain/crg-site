@@ -127,7 +127,10 @@ def office(key, default=''):
 
 
 def brand():
-    keys = ['name', 'tagline', 'broker', 'dre', 'address', 'phone', 'email', 'website']
+    # public_site is where visitors actually reach us, which is not always the brand's
+    # domain while the domain is still pointing somewhere else.
+    keys = ['name', 'tagline', 'broker', 'dre', 'address', 'phone', 'email', 'website',
+            'public_site']
     out = {k: office(k) for k in keys}
     out['name'] = out['name'] or 'Constain Realty Group'
     return out

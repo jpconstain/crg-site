@@ -1,0 +1,154 @@
+# -*- coding: utf-8 -*-
+"""The MLS search the public sees.
+
+This is an IDX feed, so the licence rules travel with every record and are enforced here,
+not in a document: only Active listings that participate in IDX are shown, the listing
+office is always named, and an address the MLS asks us to withhold is never printed.
+
+Nothing is stored. Every search goes to the MLS and the answer is thrown away.
+"""
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = os.environ.get('MLS_BASE_URL', 'https://api.bridgedataoutput.com/api/v2/OData/miamire')
+TOKEN = os.environ.get('MLS_TOKEN', '')
+PAGE = 12
+TIMEOUT = 25
+
+SELECT = ','.join([
+    'ListingKey', 'ListingId', 'StandardStatus', 'ListPrice', 'UnparsedAddress', 'City',
+    'StateOrProvince', 'PostalCode', 'PropertyType', 'PropertySubType', 'BedroomsTotal',
+    'BathroomsTotalInteger', 'LivingArea', 'YearBuilt', 'PublicRemarks', 'SubdivisionName',
+    'PhotosCount', 'ListOfficeName', 'ListAOR', 'DaysOnMarket',
+    'IDXParticipationYN', 'InternetEntireListingDisplayYN', 'InternetAddressDisplayYN',
+])
+
+
+def configured():
+    return bool(TOKEN and BASE)
+
+
+def _quote(v):
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def _get(params, select=SELECT):
+    url = BASE.rstrip('/') + '/Property?' + urllib.parse.urlencode(dict(params, **{'$select': select}))
+    req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + TOKEN,
+                                               'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        return json.loads(r.read().decode())
+
+
+def build_filter(c):
+    """Active, IDX-participating listings only — the rest never leaves the MLS."""
+    parts = ["StandardStatus eq 'Active'"]
+    kind = (c.get('kind') or '').strip()
+    if kind == 'lease':
+        parts.append("PropertyType eq 'Residential Lease'")
+    elif kind == 'sale':
+        parts.append("PropertyType eq 'Residential'")
+    if c.get('city'):
+        parts.append(f"contains(City,{_quote(c['city'].strip())})")
+    if c.get('zip'):
+        parts.append(f"PostalCode eq {_quote(c['zip'].strip())}")
+    for field, key, op in (('ListPrice', 'min_price', 'ge'), ('ListPrice', 'max_price', 'le'),
+                           ('BedroomsTotal', 'beds', 'ge'), ('BathroomsTotalInteger', 'baths', 'ge')):
+        v = (c.get(key) or '').strip() if isinstance(c.get(key), str) else c.get(key)
+        if v not in (None, ''):
+            try:
+                parts.append(f'{field} {op} {float(v):g}')
+            except ValueError:
+                pass
+    return ' and '.join(parts)
+
+
+def _publishable(r):
+    def flag(name):
+        v = r.get(name)
+        return True if v is None else bool(v)
+    return flag('IDXParticipationYN') and flag('InternetEntireListingDisplayYN')
+
+
+def _shape(r):
+    show_address = r.get('InternetAddressDisplayYN')
+    show_address = True if show_address is None else bool(show_address)
+    city = r.get('City') or ''
+    return {
+        'mls_no': r.get('ListingId') or r.get('ListingKey'),
+        'key': r.get('ListingKey'),
+        'price': r.get('ListPrice') or 0,
+        # 61J2 is not what governs this — the MIAMI IDX licence is. An address the feed
+        # marks as withheld is replaced by the area, never printed and never guessed at.
+        'address': (r.get('UnparsedAddress') or '') if show_address else '',
+        'area': r.get('SubdivisionName') or city,
+        'city': city,
+        'zip': r.get('PostalCode') or '',
+        'kind': 'lease' if 'lease' in (r.get('PropertyType') or '').lower() else 'sale',
+        'type': r.get('PropertySubType') or r.get('PropertyType') or '',
+        'beds': r.get('BedroomsTotal'), 'baths': r.get('BathroomsTotalInteger'),
+        'sqft': r.get('LivingArea'), 'year': r.get('YearBuilt'),
+        'dom': r.get('DaysOnMarket'), 'photos': r.get('PhotosCount') or 0,
+        'remarks': (r.get('PublicRemarks') or '')[:400],
+        # Attribution is not optional under the licence.
+        'office': r.get('ListOfficeName') or '',
+        'aor': r.get('ListAOR') or '',
+    }
+
+
+def _first_photo(r):
+    media = sorted(r.get('Media') or [], key=lambda m: m.get('Order') or 0)
+    for m in media:
+        if m.get('MediaURL'):
+            return m['MediaURL']
+    return ''
+
+
+def search(criteria, page=1):
+    """(rows, total). Rows the licence does not let us publish are dropped, not hidden.
+
+    The cover photo rides along in the same request — one call per page, not one per card.
+    """
+    if not configured():
+        raise RuntimeError('The MLS feed is not connected on this site yet.')
+    params = {'$top': PAGE, '$skip': max(0, int(page) - 1) * PAGE, '$count': 'true',
+              '$filter': build_filter(criteria),
+              '$orderby': criteria.get('sort') or 'ModificationTimestamp desc'}
+    data = _get(params, select=SELECT + ',Media')
+    rows = []
+    for r in data.get('value', []):
+        if not _publishable(r):
+            continue
+        row = _shape(r)
+        row['cover'] = _first_photo(r)
+        rows.append(row)
+    return rows, data.get('@odata.count')
+
+
+def one(mls_no):
+    if not configured():
+        return None
+    for field in ('ListingId', 'ListingKey'):
+        try:
+            data = _get({'$filter': f'{field} eq {_quote(mls_no)}', '$top': 1})
+        except Exception:
+            continue
+        for r in data.get('value', []):
+            if _publishable(r):
+                return _shape(r)
+    return None
+
+
+def photos(listing_key, limit=20):
+    if not configured() or not listing_key:
+        return []
+    try:
+        data = _get({'$filter': f'ListingKey eq {_quote(listing_key)}', '$top': 1}, select='Media')
+    except Exception:
+        return []
+    rows = data.get('value', [])
+    media = sorted((rows[0].get('Media') or []) if rows else [], key=lambda m: m.get('Order') or 0)
+    return [m.get('MediaURL') for m in media if m.get('MediaURL')][:limit]

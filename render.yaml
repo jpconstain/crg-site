@@ -2,12 +2,31 @@ services:
   - type: web
     name: crg-site
     runtime: python
-    plan: free               # for the trial. A disk (and a site that never sleeps) needs `starter`.
+    # `starter` is deliberate, not an upsell. On `free` the service sleeps after a
+    # quarter hour of quiet, so a client tapping a realtor's card waits out a cold
+    # start, and there is no disk, so the published data and the photos are rebuilt
+    # from the office on the next run instead of surviving the deploy.
+    plan: starter
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
     healthCheckPath: /healthz
+    disk:
+      name: crg-site-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
-      - key: SYNC_KEY        # the same key the office shows in Settings → The website
+      - key: SYNC_KEY          # the same key the office shows in Settings → The website
         sync: false
       - key: SITE_LANG
         value: es
+      # What the office publishes, and the photographs it sends, live on the disk so a
+      # deploy does not wipe them.
+      - key: SITE_DB
+        value: /var/data/site.db
+      - key: SITE_PHOTOS
+        value: /var/data/photos
+      # The MLS feed the public search reads. The token is set in the dashboard, never here.
+      - key: MLS_BASE_URL
+        value: https://api.bridgedataoutput.com/api/v2/OData/miamire
+      - key: MLS_TOKEN
+        sync: false

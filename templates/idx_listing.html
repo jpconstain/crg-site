@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="{{ lang }}">
+{% set es = lang == 'es' %}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ l.address or l.area }} · {{ brand.name }}</title>
+<meta name="description" content="{{ l.remarks[:160] }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#06101C; --card:#0B1726; --cream:#F3EEE1; --muted:rgba(243,238,225,.56);
+          --line:rgba(201,169,106,.22); --gold:#B4902F; --champagne:#E2CB92;
+          --serif:'Cormorant Garamond','Times New Roman',serif;
+          --sans:'Inter',-apple-system,'Helvetica Neue',sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--cream); font:300 16px/1.7 var(--sans);
+         -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; } img { display:block; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding:20px 26px;
+         border-bottom:1px solid var(--line); }
+  .top .b { font-family:var(--serif); font-size:15px; letter-spacing:4px; text-transform:uppercase; }
+  .top .l { font-size:10.5px; letter-spacing:2.2px; text-transform:uppercase; color:var(--champagne);
+            border:1px solid var(--line); padding:8px 14px; border-radius:30px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:30px 26px 70px; }
+  .gal { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:26px; }
+  .gal img { width:100%; height:100%; object-fit:cover; border-radius:14px; }
+  .gal .big { height:420px; } .gal .rest { display:grid; grid-template-columns:1fr 1fr; gap:10px; height:420px; }
+  @media (max-width:860px) { .gal { grid-template-columns:1fr; } .gal .big, .gal .rest { height:240px; } }
+  h1 { font-family:var(--serif); font-weight:300; font-size:clamp(28px,4.4vw,44px); margin:0 0 4px; }
+  .price { font-family:var(--serif); font-size:40px; color:var(--champagne); margin:0 0 4px; }
+  .meta { color:var(--muted); font-size:14px; }
+  .cols { display:grid; grid-template-columns:1.5fr 1fr; gap:26px; margin-top:26px; }
+  @media (max-width:880px) { .cols { grid-template-columns:1fr; } }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .facts { display:grid; grid-template-columns:repeat(2,1fr); gap:12px 18px; margin:0; }
+  .facts div { border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .facts span { display:block; font-size:9.5px; letter-spacing:1.8px; text-transform:uppercase; color:var(--muted); }
+  label { display:block; font-size:9.5px; letter-spacing:1.8px; text-transform:uppercase;
+          color:var(--muted); margin:12px 0 5px; }
+  input, textarea, select { width:100%; background:rgba(255,255,255,.04); color:var(--cream);
+    border:1px solid var(--line); border-radius:9px; padding:11px; font:400 14px var(--sans); }
+  .btn { margin-top:16px; width:100%; background:linear-gradient(135deg,var(--gold),var(--champagne));
+         color:#0a1422; border:0; border-radius:30px; padding:13px; font:600 12px var(--sans);
+         letter-spacing:1.6px; text-transform:uppercase; cursor:pointer; }
+  .by { margin-top:26px; color:var(--muted); font-size:11.5px; line-height:1.8;
+        border-top:1px solid var(--line); padding-top:16px; }
+  .ok { background:rgba(180,144,47,.16); border:1px solid var(--line); border-radius:12px;
+        padding:14px; margin-bottom:16px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="b" href="{{ url_for('home') }}">{{ brand.name }}</a>
+  <a class="l" href="{{ url_for('idx_search', slug=a.slug) if a and not a.is_broker else url_for('idx_search') }}">
+    {{ 'Volver a la búsqueda' if es else 'Back to search' }}</a>
+</div>
+
+<div class="wrap">
+  {% if shots %}
+  <div class="gal">
+    <img class="big" src="{{ shots[0] }}" alt="{{ l.address or l.area }}">
+    {% if shots|length > 1 %}
+    <div class="rest">{% for u in shots[1:5] %}<img src="{{ u }}" alt="" loading="lazy">{% endfor %}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="price">${{ '{:,.0f}'.format(l.price) }}{{ '/mes' if l.kind == 'lease' and es else ('/mo' if l.kind == 'lease' else '') }}</div>
+  <h1>{{ l.address or (l.area ~ (' · dirección reservada' if es else ' · address withheld')) }}</h1>
+  <div class="meta">{{ l.city }}{{ ' ' ~ l.zip if l.zip }}{{ ' · ' ~ l.type if l.type }}</div>
+
+  <div class="cols">
+    <div>
+      <div class="box">
+        <div class="facts">
+          <div><span>{{ 'Habitaciones' if es else 'Bedrooms' }}</span>{{ l.beds or '—' }}</div>
+          <div><span>{{ 'Baños' if es else 'Bathrooms' }}</span>{{ l.baths or '—' }}</div>
+          <div><span>{{ 'Área' if es else 'Living area' }}</span>{{ '{:,.0f}'.format(l.sqft) ~ ' sq ft' if l.sqft else '—' }}</div>
+          <div><span>{{ 'Año' if es else 'Year built' }}</span>{{ l.year or '—' }}</div>
+          <div><span>MLS</span>{{ l.mls_no }}</div>
+          <div><span>{{ 'Días en mercado' if es else 'Days on market' }}</span>{{ l.dom if l.dom is not none else '—' }}</div>
+        </div>
+        {% if l.remarks %}<p style="margin-top:18px">{{ l.remarks }}</p>{% endif %}
+      </div>
+      <div class="by">
+        {{ 'Listado por' if es else 'Listed by' }} <b>{{ l.office or ('otra oficina' if es else 'another brokerage') }}</b>{{ ' · ' ~ l.aor if l.aor }}.<br>
+        {{ 'Información del MLS de la Miami Association of REALTORS®, considerada confiable pero no garantizada. Constain Realty Group no es la oficina listante salvo que se indique.' if es else 'Information from the Miami Association of REALTORS® MLS, deemed reliable but not guaranteed. Constain Realty Group is not the listing office unless stated.' }}
+      </div>
+    </div>
+
+    <div class="box">
+      {% if request.args.get('thanks') %}
+      <div class="ok">{{ 'Gracias — ' if es else 'Thank you — ' }}{{ (a.name.split(' ')[0] if a else brand.name) }} {{ 'le escribe hoy mismo.' if es else 'will be in touch today.' }}</div>
+      {% endif %}
+      <div style="font-family:var(--serif);font-size:24px">{{ '¿Quiere verla?' if es else 'Want to see it?' }}</div>
+      {% if a %}
+      <div style="display:flex;align-items:center;gap:13px;margin-top:12px">
+        {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}"
+             style="width:56px;height:56px;border-radius:50%;object-fit:cover">{% endif %}
+        <div>
+          <div style="font-family:var(--serif);font-size:20px;line-height:1.2">{{ a.name }}</div>
+          <div style="color:var(--champagne);font-size:10px;letter-spacing:1.8px;text-transform:uppercase;margin-top:2px">
+            {{ a.title or 'Realtor®' }} · {{ brand.name }}</div>
+          <div class="meta" style="font-size:11.5px">
+            {% if a.license_no %}{{ 'Licencia' if es else 'Licence' }} {{ a.license_no }}{% endif %}
+            {% if a.phone %} · <a href="tel:{{ a.phone }}">{{ a.phone }}</a>{% endif %}</div>
+        </div>
+      </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('idx_ask', mls_no=l.mls_no) }}">
+        <input type="hidden" name="agent" value="{{ a.slug if a else '' }}">
+        <label>{{ 'Nombre' if es else 'Name' }}</label><input name="name" required>
+        <label>{{ 'Correo' if es else 'Email' }}</label><input name="email" type="email">
+        <label>{{ 'Teléfono' if es else 'Phone' }}</label><input name="phone">
+        <label>{{ '¿Para cuándo?' if es else 'How soon?' }}</label>
+        <select name="timeframe">{% for v, t in timeframes %}<option value="{{ v }}">{{ t }}</option>{% endfor %}</select>
+        <label>{{ 'Mensaje' if es else 'Message' }}</label>
+        <textarea name="message" rows="3" placeholder="MLS {{ l.mls_no }}"></textarea>
+        <button class="btn">{{ 'Pedir una cita' if es else 'Request a showing' }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+</body>
+</html>

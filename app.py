@@ -15,6 +15,7 @@ Two doors face the office, both with a shared key in X-Sync-Key:
 The office always starts the conversation, so this site never needs to reach into the house.
 """
 import json
+import base64
 import os
 from datetime import datetime
 
@@ -22,6 +23,7 @@ from flask import (Flask, abort, redirect, render_template, request, send_file, 
 
 import cards
 import charts
+import idx
 import store
 
 app = Flask(__name__)
@@ -94,7 +96,12 @@ def agent_by_host():
     parts = host.split('.')
     if len(parts) < 3 or parts[0] in ('www', 'constainrealty'):
         return None
-    return store.q('SELECT * FROM agents WHERE slug=?', (parts[0],), one=True)
+    a = store.q('SELECT * FROM agents WHERE slug=?', (parts[0],), one=True)
+    if a:
+        return a
+    # nora.constainrealty.com also finds nora-rondinel, as long as it is the only Nora
+    rows = store.q('SELECT * FROM agents WHERE slug LIKE ?', (parts[0] + '-%',))
+    return rows[0] if len(rows) == 1 else None
 
 
 def market_for_home():
@@ -157,6 +164,66 @@ def get_agent(slug):
     return a
 
 
+@app.route('/buscar')
+@app.route('/buscar/<slug>')
+def idx_search(slug=None):
+    """The MLS, searched by whoever lands here. With an agent's slug it is their own search,
+    so a lead from it goes to that agent and nowhere else."""
+    a = None
+    if slug:
+        a = store.q('SELECT * FROM agents WHERE slug=?', (slug,), one=True)
+        if not a:
+            abort(404)
+    c = {k: request.args.get(k, '') for k in
+         ('city', 'zip', 'kind', 'min_price', 'max_price', 'beds', 'baths')}
+    page = max(1, int(request.args.get('page') or 1))
+    rows, total, problem = [], None, None
+    if not idx.configured():
+        problem = ('La búsqueda del MLS todavía no está conectada en este sitio.'
+                   if lang() == 'es' else 'The MLS search is not connected on this site yet.')
+    else:
+        try:
+            rows, total = idx.search(c, page)
+        except Exception as e:
+            problem = ('El MLS no respondió. Intente de nuevo en un momento.'
+                       if lang() == 'es' else 'The MLS did not answer. Try again in a moment.')
+            app.logger.warning('IDX search failed: %s', e)
+    store.seen('buscar' + ('/' + slug if slug else ''))
+    return render_template('idx_search.html', rows=rows, total=total, c=c, page=page,
+                           per_page=idx.PAGE, problem=problem, a=a,
+                           pages=((total + idx.PAGE - 1) // idx.PAGE) if total else 0)
+
+
+@app.route('/listing/<mls_no>')
+@app.route('/listing/<mls_no>/<slug>')
+def idx_listing(mls_no, slug=None):
+    """One listing, with the office that holds it named on the page, as the licence requires."""
+    a = store.q('SELECT * FROM agents WHERE slug=?', (slug,), one=True) if slug else None
+    if slug and not a:
+        abort(404)
+    if not a:
+        a = store.q('SELECT * FROM agents WHERE is_broker=1 ORDER BY id', one=True)
+    listing = idx.one(mls_no)
+    if not listing:
+        abort(404)
+    if request.method == 'POST':
+        abort(405)
+    store.seen('listing/' + str(mls_no))
+    return render_template('idx_listing.html', l=listing, a=a,
+                           shots=idx.photos(listing['key']), timeframes=timeframes())
+
+
+@app.route('/listing/<mls_no>/ask', methods=['POST'])
+def idx_ask(mls_no):
+    """Someone asking about a listing — it lands in that agent's book, with the MLS number on it."""
+    slug = request.form.get('agent') or None
+    a = store.q('SELECT * FROM agents WHERE slug=?', (slug,), one=True) if slug else None
+    take_lead(kind='buyer', agent_slug=(a['slug'] if a else None),
+              source=(f'MLS {mls_no}' if lang() == 'en' else f'MLS {mls_no}'))
+    return redirect(url_for('idx_listing', mls_no=mls_no, slug=slug, thanks=1)
+                    if slug else url_for('idx_listing', mls_no=mls_no, thanks=1))
+
+
 @app.route('/p/a/<slug>', methods=['GET', 'POST'])
 def agent_page(slug):
     a = get_agent(slug)
@@ -176,7 +243,22 @@ def agent_page(slug):
 def agent_card_public(slug):
     a = dict(get_agent(slug))
     a.setdefault('is_broker', 0)
-    return cards.render(a, store.brand(), a.get('photo') or None)
+    return cards.render(a, store.brand(), photo_data_uri(a.get('photo')))
+
+
+def photo_data_uri(name):
+    """The card travels on its own, so the face goes inside it."""
+    if not name:
+        return None
+    if name.startswith(('http', 'data:')):
+        return name
+    path = os.path.join(store.PHOTO_DIR, name)
+    if not os.path.exists(path):
+        return None
+    low = name.lower()
+    kind = 'png' if low.endswith('.png') else ('webp' if low.endswith('.webp') else 'jpeg')
+    with open(path, 'rb') as fh:
+        return 'data:image/' + kind + ';base64,' + base64.b64encode(fh.read()).decode()
 
 
 # ── The pages they share ─────────────────────────────────────────────────────
@@ -286,6 +368,36 @@ def sync_photos():
     if not keyed():
         abort(403)
     return {'photos': sorted(store.photo_names())}
+
+
+@app.route('/sync/report')
+def sync_report():
+    """What the office shows the broker: is each page up, is anyone looking, did anyone write."""
+    if not keyed():
+        abort(403)
+    hits = {r['slug']: r['n'] for r in store.q('SELECT slug, SUM(n) n FROM hits GROUP BY slug')}
+    leads, taken = {}, {}
+    for r in store.q('SELECT agent_slug, COUNT(*) n, SUM(collected) c FROM leads GROUP BY agent_slug'):
+        leads[r['agent_slug'] or ''] = r['n']
+        taken[r['agent_slug'] or ''] = r['c'] or 0
+    agents = []
+    for a in store.q('SELECT * FROM agents ORDER BY is_broker DESC, name'):
+        agents.append({
+            'slug': a['slug'], 'name': a['name'],
+            'has_photo': bool(a['photo']), 'has_license': bool(a['license_no']),
+            'has_phone': bool(a['phone']),
+            'listings': store.q('SELECT COUNT(*) n FROM listings WHERE agent_slug=?', (a['slug'],), one=True)['n'],
+            'pages': store.q('SELECT COUNT(*) n FROM pages WHERE agent_slug=?', (a['slug'],), one=True)['n'],
+            'visits': hits.get('a/' + a['slug'], 0),
+            'leads': leads.get(a['slug'], 0), 'collected': taken.get(a['slug'], 0),
+        })
+    return {'published_at': store.office('published_at'),
+            'office_leads': leads.get('', 0), 'office_collected': taken.get('', 0),
+            'listings': store.q('SELECT COUNT(*) n FROM listings', one=True)['n'],
+            'pages': store.q('SELECT COUNT(*) n FROM pages', one=True)['n'],
+            'market': store.q('SELECT COUNT(*) n FROM market', one=True)['n'],
+            'waiting': store.q('SELECT COUNT(*) n FROM leads WHERE collected=0', one=True)['n'],
+            'agents': agents}
 
 
 @app.route('/healthz')

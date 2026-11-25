@@ -41,7 +41,7 @@
   @media (max-width:860px) { .nav .m { display:none; } .nav { padding:16px 20px; } }
 
   /* ── Hero ──────────────────────────────────────────────────────────── */
-  .hero { position:relative; height:100svh; min-height:600px; overflow:hidden;
+  .hero { position:sticky; top:0; z-index:0; height:100svh; min-height:600px; overflow:hidden;
           display:flex; align-items:center; justify-content:center; text-align:center; }
   .sky { position:absolute; inset:0; background:linear-gradient(180deg,#040B14 0%,var(--dusk4) 34%,
          var(--dusk3) 62%,var(--dusk2) 84%,var(--dusk1) 100%); }
@@ -67,6 +67,40 @@
   .hero:hover .spot { opacity:1; }
   .veil { position:absolute; inset:0; background:linear-gradient(180deg,rgba(6,16,28,.55),rgba(6,16,28,.05) 42%,rgba(6,16,28,.72)); }
 
+  /* video hero (estilo "Investment Gate"): video a pantalla completa, texto abajo a la izquierda.
+     Si static/hero.mp4 no existe, el video se oculta y queda la escena del atardecer. */
+  .vid { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0;
+         transition:opacity 1.6s; transform:scale(1.06); animation:kb 24s ease-in-out infinite alternate; }
+  .vid.on { opacity:1; }
+  @keyframes kb { to { transform:scale(1.14) translate(-1.2%,-1%) } }
+  .hero.has-video { text-align:center; }
+  .hero.has-video .sun, .hero.has-video .stars, .hero.has-video .band { display:none; }
+  .hero.has-video .veil { background:radial-gradient(ellipse at 50% 45%,rgba(6,16,28,.12),rgba(6,16,28,.5) 85%),
+                                     linear-gradient(180deg,rgba(6,16,28,.5),transparent 28%,rgba(6,16,28,.8)); }
+  .hero.has-video .in { max-width:1080px; margin:0 auto; padding:0 24px 40px; }
+  .hero.has-video .eyebrow { display:inline-block; padding:8px 18px; border:1px solid rgba(243,238,225,.28);
+    border-radius:30px; backdrop-filter:blur(8px); background:rgba(6,16,28,.3); }
+  .hero.has-video h1 { font-size:clamp(34px,6.2vw,92px); line-height:1.04; letter-spacing:1px; text-transform:uppercase;
+    font-weight:300; max-width:none; margin-top:26px; text-shadow:0 4px 40px rgba(0,0,0,.45); }
+  .hero.has-video .claim { margin-inline:auto; max-width:52ch; }
+  .hero.has-video .find { margin-inline:auto; }
+  .hero.has-video .cue { display:none; }
+  .hstats, .more { display:none; }
+  .hero.has-video .hstats { display:flex; justify-content:center; position:absolute; z-index:5; left:0; right:0; bottom:0;
+    border-top:1px solid rgba(243,238,225,.18); background:rgba(6,16,28,.45); backdrop-filter:blur(14px);
+    opacity:0; animation:up 1s 1.8s forwards; }
+  .hstats div { flex:1; max-width:260px; padding:20px 18px; text-align:center; border-left:1px solid rgba(243,238,225,.12); }
+  .hstats div:first-child { border-left:0; }
+  .hstats b { display:block; font:300 32px/1 var(--serif); color:var(--champagne); }
+  .hstats span { font-size:9.5px; letter-spacing:2.4px; text-transform:uppercase; color:var(--muted); }
+  .hero.has-video .more { display:none; }
+  /* la puerta: dos hojas que se abren al cargar */
+  .gate { position:absolute; inset:0; z-index:20; pointer-events:none; display:none; }
+  .hero.has-video .gate { display:flex; }
+  .gate i { flex:1; background:linear-gradient(180deg,#050d17,#0a1a2c); transition:transform 2.2s cubic-bezier(.77,0,.18,1) .35s; }
+  .gate i:first-child { border-right:1px solid rgba(226,203,146,.5); }
+  .gate.open i:first-child { transform:translateX(-101%); } .gate.open i:last-child { transform:translateX(101%); }
+  @media (max-width:700px) { .hstats div:nth-child(n+3) { display:none; } .hero.has-video h1 { font-size:clamp(30px,9vw,48px); } }
   .hero .in { position:relative; z-index:5; padding:0 24px; width:100%; max-width:980px;
               will-change:transform, opacity, filter; }
   .eyebrow { font-size:10.5px; letter-spacing:4.5px; text-transform:uppercase; color:var(--champagne);
@@ -98,7 +132,7 @@
   .ribbon { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px;
             background:var(--line); border-block:1px solid var(--line); }
   .ribbon div { background:var(--bg); padding:30px 22px; text-align:center; }
-  .ribbon b { display:block; font-family:var(--serif); font-weight:300; font-size:44px; line-height:1;
+  .ribbon b { display:block; font-family:var(--serif); font-weight:300; font-size:clamp(24px,3vw,34px); line-height:1;
               color:var(--champagne); }
   .ribbon span { font-size:10px; letter-spacing:2.6px; text-transform:uppercase; color:var(--muted); }
 
@@ -183,6 +217,36 @@
   .who .nm { font-family:var(--serif); font-size:23px; }
   .who .rl { font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:5px; }
 
+
+  /* ── More sections ─────────────────────────────────────────────────── */
+  .no { font:300 13px var(--serif); letter-spacing:5px; color:var(--gold); margin-bottom:10px; }
+  .svc { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:20px; }
+  .sv { position:relative; padding:34px 28px 36px; border:1px solid var(--line); border-radius:6px; overflow:hidden;
+        background:rgba(243,238,225,.03); transition:transform .6s cubic-bezier(.16,.86,.26,1), border-color .4s; }
+  .sv::before { content:''; position:absolute; left:0; top:0; height:2px; width:0; background:linear-gradient(90deg,var(--champagne),transparent);
+        transition:width .9s cubic-bezier(.16,.86,.26,1); }
+  .sv:hover { transform:translateY(-10px); border-color:rgba(201,169,106,.5); } .sv:hover::before { width:100%; }
+  .sv .rn { font:300 54px/1 var(--serif); color:rgba(226,203,146,.28); }
+  .sv h3 { font:300 30px var(--serif); margin:18px 0 8px; } .sv p { margin:0; color:var(--muted); font-size:14.5px; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:40px; }
+  .st { position:relative; padding-top:26px; border-top:1px solid var(--line); }
+  .st::before { content:''; position:absolute; left:0; top:-1px; height:1px; width:0; background:var(--champagne); transition:width 1.6s .3s cubic-bezier(.16,.86,.26,1); }
+  .in .st::before { width:100%; }
+  .st b { font:300 68px/1 var(--serif); color:var(--champagne); } .st h3 { font:300 28px var(--serif); margin:14px 0 6px; }
+  .st p { margin:0; color:var(--muted); font-size:14.5px; }
+  .cta { text-align:center; padding:110px 0; border-block:1px solid var(--line);
+         background:radial-gradient(ellipse at 50% 0,rgba(226,203,146,.14),transparent 65%) var(--bg); }
+  .cta h2 { font-size:clamp(30px,5vw,58px); max-width:20ch; margin:0 auto; line-height:1.05; }
+  .cta p { color:var(--muted); margin:18px 0 34px; }
+  .btn { display:inline-block; padding:17px 42px; border-radius:40px; font:500 12px var(--sans); letter-spacing:2.4px; text-transform:uppercase;
+         color:#07121F; background:linear-gradient(100deg,var(--champagne),#F2E3B8 50%,var(--gold)); background-size:200% 100%;
+         transition:transform .3s, background-position .6s; }
+  .btn:hover { transform:translateY(-3px); background-position:100% 0; }
+  /* hijos que entran uno tras otro */
+  .in .stg > * { animation:pop 1s cubic-bezier(.16,.86,.26,1) backwards; animation-delay:calc(var(--i,0) * .14s + .15s); }
+  @keyframes pop { from { opacity:0; transform:translateY(60px) scale(.96); filter:blur(6px) } }
+  .in .grid > .card, .in .kpis > .kpi, .in .two > .chart { animation:pop 1s cubic-bezier(.16,.86,.26,1) backwards; animation-delay:calc(var(--i,0) * .12s + .2s); }
+
   /* ── Form ──────────────────────────────────────────────────────────── */
   .ask { max-width:600px; }
   label { display:block; font-size:10px; letter-spacing:2px; text-transform:uppercase;
@@ -203,9 +267,11 @@
     animation:shine 5s ease-in-out infinite; }
   @keyframes shine { 0%,60% { left:-130% } 86%,100% { left:140% } }
 
-  .reveal { opacity:0; transform:translateY(38px); transition:opacity 1.1s, transform 1.1s;
+  .hero ~ * { position:relative; z-index:2; background:var(--bg); }
+  .hero ~ .reveal, .hero ~ div { }
+  .reveal { opacity:0; transform:translateY(90px) scale(.97); filter:blur(8px); transition:opacity 1.2s, transform 1.4s, filter 1.2s;
             transition-timing-function:cubic-bezier(.16,.86,.26,1); }
-  .reveal.in { opacity:1; transform:none; }
+  .reveal.in { opacity:1; transform:none; filter:none; }
   .tick { width:62px; height:62px; }
   .tick circle, .tick path { fill:none; stroke:var(--champagne); stroke-width:1.5; stroke-linecap:round; }
   .tick circle { stroke-dasharray:170; stroke-dashoffset:170; animation:draw2 1.1s ease-out forwards; }
@@ -216,11 +282,6 @@
           line-height:2.1; border-top:1px solid var(--line); }
   .foot b { color:var(--cream); font-weight:400; }
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::after { animation:none !important; transition:none !important; }
-    .reveal, h1 .w, .claim, .find, .eyebrow, .sun { opacity:1 !important; transform:none !important; }
-    .line { stroke-dashoffset:0 } .fill { opacity:.5 } .dot { opacity:1 } .bar { transform:none }
-  }
 </style>
 </head>
 <body>
@@ -229,9 +290,9 @@
 <div class="nav" id="nav">
   <a class="b" href="/">{{ brand.name }}</a>
   <div class="m">
+    <a href="#servicios">{{ 'Servicios' if es else 'Services' }}</a>
     {% if listings %}<a href="#casas">{{ 'Propiedades' if es else 'Properties' }}</a>{% endif %}
     {% if market %}<a href="#mercado">{{ 'El mercado' if es else 'The market' }}</a>{% endif %}
-    {% if agents %}<a href="#equipo">{{ 'El equipo' if es else 'The team' }}</a>{% endif %}
     <a href="#hablemos">{{ 'Contacto' if es else 'Contact' }}</a>
   </div>
   <div class="lang">
@@ -242,6 +303,10 @@
 
 <header class="hero">
   <div class="sky"></div>
+  <div class="gate" id="gate"><i></i><i></i></div>
+  <video class="vid" id="vid" autoplay muted loop playsinline preload="auto">
+    <source src="{{ url_for('static', filename='hero.mp4') }}" type="video/mp4">
+  </video>
   <div class="stars" id="stars"></div>
   <div class="sun"></div>
   <div class="band b1" data-depth=".10">{{ art.skyline(1400, 300, sun=False) }}</div>
@@ -253,7 +318,7 @@
 
   <div class="in">
     <div class="eyebrow">{{ brand.tagline or ('Bienes raíces · Miami, Florida' if es else 'Real Estate · Miami, Florida') }}</div>
-    <h1>{% for w in brand.name.split() %}<span class="w"><i style="animation-delay:{{ 0.35 + loop.index0 * 0.13 }}s">{{ w }}</i></span>{{ ' ' }}{% endfor %}</h1>
+    <h1>{% for w in ('Bienes raíces premium para inversionistas que van más allá de la propiedad' if es else 'Premium real estate for investors beyond ownership').split() %}<span class="w"><i style="animation-delay:{{ 0.35 + loop.index0 * 0.09 }}s">{{ w }}</i></span>{{ ' ' }}{% endfor %}</h1>
     <p class="claim">{{ 'Compramos, vendemos y rentamos en el sur de la Florida. Un broker que contesta el teléfono y un equipo que conoce su cuadra.'
                         if es else 'We buy, sell and lease across South Florida. A broker who answers the phone and a team that knows your block.' }}</p>
     <form class="find" onsubmit="buscar(event)">
@@ -261,12 +326,26 @@
       <button type="submit">{{ 'Buscar' if es else 'Search' }}</button>
     </form>
   </div>
+  <div class="hstats">
+    <div><b>{{ 'Sur de la Florida' if es else 'South Florida' }}</b><span>{{ 'nuestro territorio' if es else 'our territory' }}</span></div>
+    <div><b>ES · EN</b><span>{{ 'atención bilingüe' if es else 'bilingual service' }}</span></div>
+    <div><b>{{ 'Compra · Venta · Renta' if es else 'Buy · Sell · Lease' }}</b><span>{{ 'y inversión' if es else 'and investment' }}</span></div>
+    {% if market and market.snapshot.median_price.now %}
+    <div><b>{{ market.snapshot.median_price.now|money }}</b>
+      <span>{{ 'precio mediano' if es else 'median price' }}</span></div>
+    {% endif %}
+    {% if market and market.snapshot.days_on_market.now %}
+    <div><b>{{ market.snapshot.days_on_market.now|round|int }}</b>
+      <span>{{ 'días en el mercado' if es else 'days on market' }}</span></div>
+    {% endif %}
+  </div>
+  <a class="more" href="#casas"><span>{{ 'Ver propiedades' if es else 'View homes' }}</span><i></i></a>
   <div class="cue"></div>
 </header>
 
 <div class="ribbon reveal">
-  <div><b data-count="{{ listings|length }}">0</b><span>{{ 'en el mercado' if es else 'on the market' }}</span></div>
-  <div><b data-count="{{ agents|length }}">0</b><span>{{ 'asesores' if es else 'advisors' }}</span></div>
+  <div><b>{{ 'Sur de la Florida' if es else 'South Florida' }}</b><span>{{ 'nuestro territorio' if es else 'our territory' }}</span></div>
+  <div><b>ES · EN</b><span>{{ 'atención bilingüe' if es else 'bilingual service' }}</span></div>
   {% if market and market.snapshot.median_price.now %}
   <div><b data-count="{{ market.snapshot.median_price.now|round|int }}" data-money="1">0</b>
     <span>{{ 'precio mediano' if es else 'median price' }}</span></div>
@@ -277,12 +356,29 @@
   {% endif %}
 </div>
 
+<div class="wrap" id="servicios">
+  <div class="sec reveal">
+    <div class="head"><div><div class="no">01</div><h2>{{ 'Qué hacemos' if es else 'What we do' }}</h2>
+      <div class="sub">{{ 'Bienes raíces de punta a punta, en el sur de la Florida' if es else 'Real estate end to end, across South Florida' }}</div></div></div>
+    <div class="rule"></div>
+    <div class="svc stg">
+      {% for n, t_es, t_en, d_es, d_en in [
+        ('I','Comprar','Buy','Encontramos, evaluamos y negociamos la propiedad correcta, con los números claros antes de ofertar.','We find, vet and negotiate the right property, with the numbers clear before you offer.'),
+        ('II','Vender','Sell','Precio, presentación y estrategia para vender bien y a tiempo, sin dejar dinero sobre la mesa.','Pricing, presentation and strategy to sell well and on time, without leaving money on the table.'),
+        ('III','Rentar','Lease','Colocamos inquilinos y cuidamos la renta para que su propiedad produzca mes a mes.','We place tenants and look after the lease so your property earns month after month.'),
+        ('IV','Invertir','Invest','Flujo, valor y riesgo sobre la mesa para quien compra para crecer, no solo para ser dueño.','Cash flow, value and risk on the table for those who buy to grow, not only to own.')] %}
+      <div class="sv"><span class="rn">{{ n }}</span><h3>{{ t_es if es else t_en }}</h3><p>{{ d_es if es else d_en }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
 {% if listings %}
 <div class="wrap" id="casas">
   <div class="sec reveal">
     <div class="head">
-      <div><h2>{{ 'Casas' if es else 'Homes' }}</h2>
-        <div class="sub">{{ 'Lo que la oficina tiene hoy' if es else 'What the office has today' }}</div></div>
+      <div><div class="no">02</div><h2>{{ 'Casas' if es else 'Homes' }}</h2>
+        <div class="sub">{{ 'Selección referencial · pídanos el inventario completo' if es else 'Reference selection · ask us for the full inventory' }}</div></div>
       <div class="chips" id="chips">
         <button class="on" data-f="all">{{ 'Todo' if es else 'All' }}</button>
         <button data-f="sale">{{ 'Venta' if es else 'For sale' }}</button>
@@ -319,11 +415,27 @@
 </div>
 {% endif %}
 
+<div class="wrap" id="proceso">
+  <div class="sec reveal">
+    <div class="head"><div><div class="no">03</div><h2>{{ 'Cómo trabajamos' if es else 'How we work' }}</h2>
+      <div class="sub">{{ 'Un proceso simple, con una persona que responde' if es else 'A simple process, with a person who answers' }}</div></div></div>
+    <div class="rule"></div>
+    <div class="steps stg">
+      {% for n, t_es, t_en, d_es, d_en in [
+        ('1','Escuchamos','We listen','Su meta, su presupuesto y su calendario. Sin guion.','Your goal, your budget and your timeline. No script.'),
+        ('2','Analizamos','We analyse','Mercado, comparables y números reales para decidir con criterio.','Market, comparables and real numbers, so you decide with confidence.'),
+        ('3','Ejecutamos','We execute','Negociamos, coordinamos y le acompañamos hasta el cierre y después.','We negotiate, coordinate and stay with you through closing and beyond.')] %}
+      <div class="st"><b>{{ n }}</b><h3>{{ t_es if es else t_en }}</h3><p>{{ d_es if es else d_en }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
 {% if market %}
 <div class="wrap" id="mercado">
   <div class="sec reveal">
     <div class="head">
-      <div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
+      <div><div class="no">04</div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
         <div class="sub">{{ market.area }} · {{ market.labels[-1] }}{{ ' · contra el mismo mes del año pasado' if es else ' · against the same month a year ago' }}</div></div>
     </div>
     <div class="kpis">
@@ -396,24 +508,14 @@
 </div></div>
 {% endif %}
 
-{% if agents %}
-<div class="wrap" id="equipo">
-  <div class="sec reveal">
-    <div class="head"><div><h2>{{ 'El equipo' if es else 'The team' }}</h2>
-      <div class="sub">{{ 'Cada uno con su página y su licencia' if es else 'Each with their own page and licence' }}</div></div></div>
-    <div class="team">
-      {% for a in agents %}
-      <a class="who" href="{{ url_for('agent_page', slug=a.slug) }}">
-        {% if a.photo %}<img class="ph" src="{{ a.photo if a.photo.startswith('http') else url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">
-        {% else %}<div class="none">{{ a.name.split()|map('first')|join|upper|truncate(3, True, '') }}</div>{% endif %}
-        <div class="nm">{{ a.name }}</div>
-        <div class="rl">{{ a.title or ('Asesor inmobiliario' if es else 'Realtor') }}{% if a.license_no %} · {{ a.license_no }}{% endif %}</div>
-      </a>
-      {% endfor %}
-    </div>
+<div class="cta reveal">
+  <div class="wrap">
+    <h2>{{ 'Tiene una propiedad o un presupuesto en mente?' if es else 'Have a property or a budget in mind?' }}</h2>
+    <p>{{ 'Cuéntenos. Le respondemos el mismo día.' if es else 'Tell us. We reply the same day.' }}</p>
+    <a class="btn" href="{{ url_for('idx_search') }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
+    <a class="btn" href="#hablemos" style="margin-left:12px;background:none;color:var(--champagne);border:1px solid rgba(201,169,106,.4)">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
   </div>
 </div>
-{% endif %}
 
 <div class="wrap" id="hablemos">
   <div class="sec reveal">
@@ -422,7 +524,7 @@
     <h2>{{ 'Gracias' if es else 'Thank you' }}</h2>
     <div class="sub">{{ 'Le respondemos en breve.' if es else 'We will be in touch shortly.' }}</div>
     {% else %}
-    <div class="head"><div><h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
+    <div class="head"><div><div class="no">05</div><h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
       <div class="sub">{{ 'Le contesta un asesor, no una central.' if es else 'An agent answers you, not a call centre.' }}</div></div></div>
     <form class="ask" method="post">
       <label for="name">{{ 'Su nombre' if es else 'Your name' }}</label>
@@ -451,7 +553,7 @@
 
 <script>
 (function () {
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = false;
   var bar = document.getElementById('bar'), nav = document.getElementById('nav');
 
   // a handful of stars, placed once
@@ -471,6 +573,17 @@
     nav.classList.toggle('stuck', scrollY > 50);
     if (!calm && scrollY < innerHeight) bands.forEach(function (b) {
       b.style.transform = 'translateY(' + (scrollY * parseFloat(b.dataset.depth)) + 'px)';
+    });
+  }, { passive: true });
+
+  // hijos escalonados
+  document.querySelectorAll('.stg, .grid, .kpis, .two').forEach(function (g) {
+    [].slice.call(g.children).forEach(function (c, i) { c.style.setProperty('--i', i); });
+  });
+  addEventListener('scroll', function () {
+    document.querySelectorAll('.sec .head h2, .cta h2').forEach(function (h) {
+      var r = h.getBoundingClientRect(), k = (r.top - innerHeight / 2) / innerHeight;
+      if (k > -1.2 && k < 1.2) h.style.transform = 'translateX(' + (k * -60).toFixed(1) + 'px)';
     });
   }, { passive: true });
 
@@ -502,17 +615,27 @@
 
   // a light that follows the pointer, and a hero that sinks as you leave it
   var hero = document.querySelector('.hero'), inner = hero.querySelector('.in'),
-      spot = document.getElementById('spot');
+      spot = document.getElementById('spot'), vid = document.getElementById('vid');
+  if (vid) vid.addEventListener('loadeddata', function () {
+    vid.classList.add('on'); hero.classList.add('has-video'); vid.play().catch(function () {});
+    setTimeout(function () { document.getElementById('gate').classList.add('open'); }, 150);
+  });
   if (!calm) {
     hero.addEventListener('pointermove', function (e) {
       spot.style.setProperty('--mx', e.clientX + 'px');
       spot.style.setProperty('--my', e.clientY + 'px');
     });
+    var hst = document.querySelector('.hstats');
     addEventListener('scroll', function () {
       var k = Math.min(scrollY / innerHeight, 1);
-      inner.style.transform = 'translateY(' + (k * 90) + 'px) scale(' + (1 - k * .08) + ')';
-      inner.style.opacity = String(1 - k * 1.25);
-      inner.style.filter = 'blur(' + (k * 5) + 'px)';
+      inner.style.transform = 'translateY(' + (k * 140) + 'px) scale(' + (1 - k * .1) + ')';
+      inner.style.opacity = String(Math.max(0, 1 - k * 1.5));
+      inner.style.filter = 'blur(' + (k * 8) + 'px)';
+      if (vid) { vid.style.animation = 'none';
+        vid.style.transform = 'scale(' + (1.06 + k * .22) + ')';
+        vid.style.filter = 'brightness(' + (1 - k * .55) + ') blur(' + (k * 6) + 'px)'; }
+      if (hst) hst.style.animation = 'none';
+      if (hst) hst.style.opacity = String(Math.max(0, 1 - k * 2.2));
     }, { passive: true });
 
     // the cards lean towards the pointer

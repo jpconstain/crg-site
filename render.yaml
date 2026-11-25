@@ -15,7 +15,10 @@ services:
     #     SITE_DB: /var/data/site.db     SITE_PHOTOS: /var/data/photos
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    # One worker with threads, not two processes: the free instance has 512 MB and a second
+    # worker is a second copy of the whole app. Threads carry this load fine — the slow part
+    # is waiting on the MLS, not the CPU.
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 60
     healthCheckPath: /healthz
     envVars:
       - key: SYNC_KEY          # the same key the office shows in Settings → The website

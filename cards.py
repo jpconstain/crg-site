@@ -65,6 +65,15 @@ def card_data(agent, brand, photo=None):
                if brand.get('website') else base.get('url', ''),
         'areas': areas or base.get('areas', []),
     })
+    # The card's "search properties" button goes to this realtor's own MLS search, so a
+    # client who scans the card lands on their page and their leads come back to them.
+    # Where the public actually reaches the site. Until the domain is moved across this is
+    # not the same as the brand's website, and every card has to carry the one that works.
+    site = _url(brand.get('public_site') or brand.get('website', '')) or base.get('website', '')
+    slug = agent['slug'] or slugify(agent['name'])
+    if site:
+        data['search'] = f'{site}/buscar/{slug}' if not agent['is_broker'] else f'{site}/buscar'
+        data['valuation'] = base.get('valuation') or f'{site}/p/a/{slug}'
     if photo:
         data['photo'] = photo
     elif not agent['is_broker']:

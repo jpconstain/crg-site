@@ -131,6 +131,13 @@
     *, *::before, *::after { animation:none !important; transition:none !important; }
     .card { opacity:1; transform:none; } h1 .w { opacity:1; transform:none; }
   }
+
+  /* Every page lets the visitor choose the language, not only the front page. */
+  .lang { display:inline-flex; gap:6px; font-size:10px; letter-spacing:1.6px; vertical-align:middle; }
+  .lang a { padding:6px 10px; border:1px solid var(--line); border-radius:20px; color:var(--muted);
+            text-decoration:none; transition:.3s; }
+  .lang a:hover { border-color:var(--champagne); }
+  .lang a.on { color:#07121F; background:var(--champagne); border-color:var(--champagne); }
 </style>
 </head>
 <body>
@@ -143,6 +150,7 @@
       <a class="b" href="{{ url_for('home') }}">{{ brand.name }}</a>
       <div style="display:flex;gap:9px">
         {% if a %}<a class="pill" href="{{ url_for('agent_page', slug=a.slug) }}">{{ 'Su página' if es else 'Their page' }}</a>{% endif %}
+        <span class="lang"><a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a><a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a></span>
         <a class="pill" href="{{ url_for('home') }}">{{ 'Inicio' if es else 'Home' }}</a>
       </div>
     </div>

@@ -149,8 +149,14 @@ def home():
             p = p.strip()
             if p and p not in places:
                 places.append(p)
+    # What is on the market right now, so the front page is never a near-empty shelf.
+    # Ours first, the market after — and the market's listings always name their office.
+    try:
+        fresh = idx.featured(6)
+    except Exception:
+        fresh = []
     return render_template('home.html', agents=agents, listings=listings, places=places,
-                           market=market_for_home(), timeframes=timeframes(),
+                           market=market_for_home(), timeframes=timeframes(), fresh=fresh,
                            thanks=request.args.get('thanks'),
                            closed=store.office('closed_year'), volume=store.office('volume_year'))
 

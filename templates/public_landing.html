@@ -205,6 +205,12 @@
     .up, .reveal, h1 .w, .msg { opacity:1 !important; transform:none !important; }
     .stage figure { opacity:1; } .stage figure ~ figure { display:none; }
   }
+
+  .lang { position:absolute; top:26px; right:26px; z-index:6; display:flex; gap:6px;
+          font-size:10px; letter-spacing:1.6px; }
+  .lang a { padding:6px 11px; border:1px solid rgba(201,169,106,.3); border-radius:20px;
+            color:rgba(243,238,225,.62); text-decoration:none; backdrop-filter:blur(6px); }
+  .lang a.on { color:#07121F; background:#E2CB92; border-color:#E2CB92; }
 </style>
 </head>
 <body>
@@ -224,6 +230,7 @@
   <div class="scrim"></div>
 
   <div class="mark up"><b>{{ brand.name }}</b><span>{{ brand.tagline }}</span></div>
+  <div class="lang up"><a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a><a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a></div>
 
   <div class="herotext">
     {% if p.address or p.city %}

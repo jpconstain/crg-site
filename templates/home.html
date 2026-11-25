@@ -282,6 +282,32 @@
           line-height:2.1; border-top:1px solid var(--line); }
   .foot b { color:var(--cream); font-weight:400; }
 
+
+  /* ── Just on the market: what the MLS has right now ─────────────────── */
+  .fresh { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:26px; }
+  @media (max-width:980px) { .fresh { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:640px) { .fresh { grid-template-columns:1fr; } }
+  .fcard { display:block; text-decoration:none; color:inherit; border:1px solid var(--line);
+           border-radius:16px; overflow:hidden; background:rgba(243,238,225,.03);
+           transition:transform .5s cubic-bezier(.18,.9,.24,1), border-color .4s, box-shadow .4s; }
+  .fcard:hover { transform:translateY(-6px); border-color:rgba(226,203,146,.5);
+                 box-shadow:0 24px 54px rgba(0,0,0,.42); }
+  .fshot { position:relative; aspect-ratio:4/3; overflow:hidden; background:#0a1422; }
+  .fshot i { position:absolute; inset:0; background:center/cover no-repeat; display:block;
+             transform:scale(1.02); transition:transform 1.2s cubic-bezier(.18,.9,.24,1); }
+  .fcard:hover .fshot i { transform:scale(1.1); }
+  .ftag { position:absolute; top:12px; left:12px; z-index:2; font-size:9px; letter-spacing:2px;
+          text-transform:uppercase; padding:6px 11px; border-radius:30px;
+          background:rgba(6,16,28,.62); border:1px solid var(--line); color:var(--champagne);
+          backdrop-filter:blur(6px); }
+  .fbody { padding:15px 17px 17px; }
+  .fprice { font-family:var(--serif); font-size:28px; line-height:1; color:var(--champagne); }
+  .faddr { font-size:14px; margin:6px 0 3px; }
+  .fmeta { font-size:12.5px; opacity:.6; }
+  .fby { margin-top:11px; padding-top:11px; border-top:1px solid var(--line);
+         font-size:9.5px; letter-spacing:.6px; text-transform:uppercase; opacity:.52; }
+  .fnote { margin-top:22px; font-size:11px; line-height:1.85; opacity:.5; max-width:880px; }
+  .btn.sm { padding:11px 22px; font-size:11px; }
 </style>
 </head>
 <body>
@@ -322,7 +348,7 @@
     <p class="claim">{{ 'Compramos, vendemos y rentamos en el sur de la Florida. Un broker que contesta el teléfono y un equipo que conoce su cuadra.'
                         if es else 'We buy, sell and lease across South Florida. A broker who answers the phone and a team that knows your block.' }}</p>
     <form class="find" onsubmit="buscar(event)">
-      <input id="q" placeholder="{{ 'Barrio, dirección, precio…' if es else 'Neighbourhood, address, price…' }}">
+      <input id="q" placeholder="{{ 'Ciudad, código postal o número de MLS…' if es else 'City, ZIP or MLS number…' }}">
       <button type="submit">{{ 'Buscar' if es else 'Search' }}</button>
     </form>
   </div>
@@ -430,6 +456,36 @@
     </div>
   </div>
 </div>
+
+
+{% if fresh %}
+<div class="wrap" id="mercadohoy">
+  <div class="sec reveal">
+    <div class="head">
+      <div><div class="no">03</div><h2>{{ 'Recién en el mercado' if es else 'Just on the market' }}</h2>
+        <div class="sub">{{ 'Del MLS de Miami, en vivo. Pregúntenos por cualquiera.' if es else 'From the Miami MLS, live. Ask us about any of them.' }}</div></div>
+      <div><a class="btn sm" href="{{ url_for('idx_search') }}">{{ 'Buscar todo el MLS' if es else 'Search the whole MLS' }}</a></div>
+    </div>
+    <div class="rule"></div>
+    <div class="fresh">
+      {% for l in fresh %}
+      <a class="fcard" href="{{ url_for('idx_listing', mls_no=l.mls_no) }}">
+        <div class="fshot"><i style="background-image:url('{{ l.cover }}')"></i>
+          <span class="ftag">{{ ('En renta' if es else 'For lease') if l.kind == 'lease' else ('En venta' if es else 'For sale') }}</span>
+        </div>
+        <div class="fbody">
+          <div class="fprice">${{ '{:,.0f}'.format(l.price) }}{{ '/mes' if l.kind == 'lease' and es else ('/mo' if l.kind == 'lease' else '') }}</div>
+          <div class="faddr">{{ l.address or (l.area ~ (' · dirección reservada' if es else ' · address withheld')) }}</div>
+          <div class="fmeta">{{ l.beds or '—' }} {{ 'hab' if es else 'bd' }} · {{ l.baths or '—' }} {{ 'baños' if es else 'ba' }}{% if l.sqft %} · {{ '{:,.0f}'.format(l.sqft) }} sq ft{% endif %}</div>
+          <div class="fby">MLS {{ l.mls_no }}{% if l.office %} · {{ l.office }}{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="fnote">{{ 'Los listados de otras oficinas se muestran con la oficina que los tiene. Información del MLS de la Miami Association of REALTORS®, considerada confiable pero no garantizada.' if es else 'Listings held by other brokerages are shown with the office that holds them. Information from the Miami Association of REALTORS® MLS, deemed reliable but not guaranteed.' }}</p>
+  </div>
+</div>
+{% endif %}
 
 {% if market %}
 <div class="wrap" id="mercado">
@@ -671,11 +727,16 @@
     });
     if (nada) nada.style.display = (cards.length && !shown) ? '' : 'none';
   }
+  // The box on the hero searches the MLS, not the three listings on this page.
+  // A number that looks like a ZIP goes in as a ZIP, an MLS number goes straight to
+  // that listing, and anything else is read as a city.
   window.buscar = function (e) {
     e.preventDefault();
-    aplicar();
-    var t = document.getElementById('casas') || document.getElementById('hablemos');
-    if (t) t.scrollIntoView({ behavior: 'smooth' });
+    var q = (document.getElementById('q').value || '').trim();
+    if (!q) { location.href = '/buscar'; return; }
+    if (/^[A-Za-z]{1,2}\d{6,9}$/.test(q)) { location.href = '/listing/' + encodeURIComponent(q.toUpperCase()); return; }
+    if (/^\d{5}$/.test(q)) { location.href = '/buscar?zip=' + encodeURIComponent(q); return; }
+    location.href = '/buscar?city=' + encodeURIComponent(q);
   };
 })();
 </script>

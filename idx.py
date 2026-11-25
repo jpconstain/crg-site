@@ -152,3 +152,40 @@ def photos(listing_key, limit=20):
     rows = data.get('value', [])
     media = sorted((rows[0].get('Media') or []) if rows else [], key=lambda m: m.get('Order') or 0)
     return [m.get('MediaURL') for m in media if m.get('MediaURL')][:limit]
+
+
+def featured(limit=6, kind=''):
+    """What has just come on the market. For the front page, so it is never empty.
+
+    Only listings with a photograph: a card with a grey box on the front page looks
+    broken, and there are ninety thousand to choose from.
+    """
+    if not configured():
+        return []
+    # The office works Miami-Dade. Without this the newest listings come from Broward,
+    # which is true but useless on the front page of a Miami brokerage.
+    parts = ["StandardStatus eq 'Active'", 'PhotosCount gt 4',
+             "CountyOrParish eq 'Miami-Dade County'"]
+    if kind == 'lease':
+        parts.append("PropertyType eq 'Residential Lease'")
+    elif kind == 'sale':
+        parts.append("PropertyType eq 'Residential'")
+    else:
+        parts.append("(PropertyType eq 'Residential' or PropertyType eq 'Residential Lease')")
+    try:
+        data = _get({'$top': limit * 2, '$filter': ' and '.join(parts),
+                     '$orderby': 'ModificationTimestamp desc'}, select=SELECT + ',Media')
+    except Exception:
+        return []
+    out = []
+    for r in data.get('value', []):
+        if not _publishable(r):
+            continue
+        row = _shape(r)
+        row['cover'] = _first_photo(r)
+        if not row['cover']:
+            continue
+        out.append(row)
+        if len(out) >= limit:
+            break
+    return out

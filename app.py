@@ -155,6 +155,13 @@ def home():
         fresh = idx.featured(6)
     except Exception:
         fresh = []
+    # Our own homes borrow their photograph from the MLS when nobody uploaded one, so a
+    # real listing never shows the drawn placeholder next to other brokerages' pictures.
+    listings = [dict(l) for l in listings]
+    for l in listings:
+        if not l.get('photo') and l.get('mls_no'):
+            shots = idx.photos(l['mls_no'], limit=1)
+            l['mls_photo'] = shots[0] if shots else ''
     return render_template('home.html', agents=agents, listings=listings, places=places,
                            market=market_for_home(), timeframes=timeframes(), fresh=fresh,
                            thanks=request.args.get('thanks'),

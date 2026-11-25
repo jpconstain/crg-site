@@ -142,16 +142,24 @@ def one(mls_no):
     return None
 
 
-def photos(listing_key, limit=20):
-    if not configured() or not listing_key:
+def photos(listing, limit=20):
+    """Pictures for an MLS number or a listing key — the feed is asked by both names."""
+    listing = (str(listing or '')).strip()
+    if not configured() or not listing:
         return []
-    try:
-        data = _get({'$filter': f'ListingKey eq {_quote(listing_key)}', '$top': 1}, select='Media')
-    except Exception:
-        return []
-    rows = data.get('value', [])
-    media = sorted((rows[0].get('Media') or []) if rows else [], key=lambda m: m.get('Order') or 0)
-    return [m.get('MediaURL') for m in media if m.get('MediaURL')][:limit]
+    for field in ('ListingId', 'ListingKey'):
+        try:
+            data = _get({'$filter': f'{field} eq {_quote(listing)}', '$top': 1}, select='Media')
+        except Exception:
+            continue
+        rows = data.get('value', [])
+        if not rows:
+            continue
+        media = sorted(rows[0].get('Media') or [], key=lambda m: m.get('Order') or 0)
+        urls = [m.get('MediaURL') for m in media if m.get('MediaURL')]
+        if urls:
+            return urls[:limit]
+    return []
 
 
 def featured(limit=6, kind=''):

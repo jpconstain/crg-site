@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS agents (
 CREATE TABLE IF NOT EXISTS listings (
   id INTEGER PRIMARY KEY, agent_slug TEXT, category TEXT, status TEXT, title TEXT, address TEXT,
   city TEXT, neighborhood TEXT, property_type TEXT, year_built INTEGER,
-  price REAL, beds REAL, baths REAL, sqft REAL, description TEXT, photo TEXT
+  price REAL, beds REAL, baths REAL, sqft REAL, description TEXT, photo TEXT, mls_no TEXT
 );
 CREATE TABLE IF NOT EXISTS market (
   period TEXT, area TEXT, median_price REAL, closed_sales INTEGER, days_on_market REAL,
@@ -59,7 +59,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Columns added after the first sites were already running
 MIGRATIONS = {
-    'listings': [('neighborhood', 'TEXT'), ('property_type', 'TEXT'), ('year_built', 'INTEGER')],
+    'listings': [('neighborhood', 'TEXT'), ('property_type', 'TEXT'), ('year_built', 'INTEGER'),
+                 ('mls_no', 'TEXT')],
     'agents': [('position', 'INTEGER DEFAULT 0')],
     'leads': [('asked', 'TEXT')],
 }
@@ -164,10 +165,15 @@ def publish(bundle):
         keep = [r[pk] for r in rows]
         marks = ','.join('?' * len(keep)) or "''"
         c.execute(f'DELETE FROM {table} WHERE {pk} NOT IN ({marks})', keep)
+        # Only the columns this copy of the site actually has. The office is deployed
+        # separately, so it will sometimes send a field this version has never heard of;
+        # dropping it quietly beats refusing the whole publish and going blank.
+        known = {row[1] for row in c.execute(f'PRAGMA table_info({table})')}
         for r in rows:
-            cols = ','.join(r.keys())
-            c.execute(f"INSERT OR REPLACE INTO {table} ({cols}) VALUES ({','.join('?' * len(r))})",
-                      list(r.values()))
+            fields = {k: v for k, v in r.items() if k in known}
+            cols = ','.join(fields)
+            c.execute(f"INSERT OR REPLACE INTO {table} ({cols}) VALUES ({','.join('?' * len(fields))})",
+                      list(fields.values()))
     c.execute('INSERT OR REPLACE INTO office (key, value) VALUES (?,?)',
               ('published_at', time.strftime('%Y-%m-%d %H:%M:%S')))
     c.commit()

@@ -264,7 +264,13 @@
       io.unobserve(e.target);
     });
   }, { threshold: .12 });
-  document.querySelectorAll('.card').forEach(function (c) { io.observe(c); });
+  var cards = document.querySelectorAll('.card');
+  cards.forEach(function (c) { io.observe(c); });
+  // Same safety net as the front page: a result the observer never reports would stay
+  // invisible, and an invisible listing is worse than one that simply appears.
+  setTimeout(function () {
+    cards.forEach(function (c) { c.classList.add('in'); });
+  }, 3000);
 
   // the number of listings counts up instead of just appearing
   var cnt = document.querySelector('.count');

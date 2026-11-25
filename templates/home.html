@@ -420,6 +420,7 @@
         <div class="shot">
           <span class="tag">{{ l.status }}</span>
           {% if l.photo %}<img src="{{ url_for('public_property_photo', pid=l.id) }}" alt="" loading="lazy">
+          {% elif l.mls_photo %}<img src="{{ l.mls_photo }}" alt="" loading="lazy">
           {% else %}{{ art.property_art(l) }}{% endif %}
         </div>
         <div class="in">
@@ -440,22 +441,6 @@
   </div>
 </div>
 {% endif %}
-
-<div class="wrap" id="proceso">
-  <div class="sec reveal">
-    <div class="head"><div><div class="no">03</div><h2>{{ 'Cómo trabajamos' if es else 'How we work' }}</h2>
-      <div class="sub">{{ 'Un proceso simple, con una persona que responde' if es else 'A simple process, with a person who answers' }}</div></div></div>
-    <div class="rule"></div>
-    <div class="steps stg">
-      {% for n, t_es, t_en, d_es, d_en in [
-        ('1','Escuchamos','We listen','Su meta, su presupuesto y su calendario. Sin guion.','Your goal, your budget and your timeline. No script.'),
-        ('2','Analizamos','We analyse','Mercado, comparables y números reales para decidir con criterio.','Market, comparables and real numbers, so you decide with confidence.'),
-        ('3','Ejecutamos','We execute','Negociamos, coordinamos y le acompañamos hasta el cierre y después.','We negotiate, coordinate and stay with you through closing and beyond.')] %}
-      <div class="st"><b>{{ n }}</b><h3>{{ t_es if es else t_en }}</h3><p>{{ d_es if es else d_en }}</p></div>
-      {% endfor %}
-    </div>
-  </div>
-</div>
 
 
 {% if fresh %}
@@ -486,12 +471,29 @@
   </div>
 </div>
 {% endif %}
+<div class="wrap" id="proceso">
+  <div class="sec reveal">
+    <div class="head"><div><div class="no">04</div><h2>{{ 'Cómo trabajamos' if es else 'How we work' }}</h2>
+      <div class="sub">{{ 'Un proceso simple, con una persona que responde' if es else 'A simple process, with a person who answers' }}</div></div></div>
+    <div class="rule"></div>
+    <div class="steps stg">
+      {% for n, t_es, t_en, d_es, d_en in [
+        ('1','Escuchamos','We listen','Su meta, su presupuesto y su calendario. Sin guion.','Your goal, your budget and your timeline. No script.'),
+        ('2','Analizamos','We analyse','Mercado, comparables y números reales para decidir con criterio.','Market, comparables and real numbers, so you decide with confidence.'),
+        ('3','Ejecutamos','We execute','Negociamos, coordinamos y le acompañamos hasta el cierre y después.','We negotiate, coordinate and stay with you through closing and beyond.')] %}
+      <div class="st"><b>{{ n }}</b><h3>{{ t_es if es else t_en }}</h3><p>{{ d_es if es else d_en }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+
 
 {% if market %}
 <div class="wrap" id="mercado">
   <div class="sec reveal">
     <div class="head">
-      <div><div class="no">04</div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
+      <div><div class="no">05</div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
         <div class="sub">{{ market.area }} · {{ market.labels[-1] }}{{ ' · contra el mismo mes del año pasado' if es else ' · against the same month a year ago' }}</div></div>
     </div>
     <div class="kpis">
@@ -580,7 +582,7 @@
     <h2>{{ 'Gracias' if es else 'Thank you' }}</h2>
     <div class="sub">{{ 'Le respondemos en breve.' if es else 'We will be in touch shortly.' }}</div>
     {% else %}
-    <div class="head"><div><div class="no">05</div><h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
+    <div class="head"><div><div class="no">06</div><h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
       <div class="sub">{{ 'Le contesta un asesor, no una central.' if es else 'An agent answers you, not a call centre.' }}</div></div></div>
     <form class="ask" method="post">
       <label for="name">{{ 'Su nombre' if es else 'Your name' }}</label>
@@ -657,6 +659,17 @@
       });
     }, { threshold: .12 });
     seen.forEach(function (e) { io.observe(e); });
+    // A safety net, not an effect: if the observer never fires — a browser that jumps
+    // straight to an anchor, a tab restored in the background, anything we did not
+    // foresee — the page would sit there invisible. After three seconds, show it all.
+    setTimeout(function () {
+      seen.forEach(function (e) {
+        if (!e.classList.contains('in')) {
+          e.classList.add('in', 'seen');
+          e.querySelectorAll('[data-count]').forEach(count);
+        }
+      });
+    }, 3000);
   }
   function count(el) {
     var end = parseFloat(el.dataset.count) || 0, money = el.dataset.money, n = 0, frames = 40;

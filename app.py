@@ -116,6 +116,8 @@ def market_for_home():
     return {'area': area, 'rows': rows, 'snapshot': charts.snapshot(rows),
             'price': charts.series(rows, 'median_price'),
             'sales': charts.bars(rows, 'closed_sales'),
+            'dom': charts.series(rows, 'days_on_market'),
+            'ppsf': charts.series(rows, 'ppsf'),
             'labels': [charts.label(r['period'], es) for r in rows]}
 
 

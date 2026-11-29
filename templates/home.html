@@ -308,6 +308,15 @@
          font-size:9.5px; letter-spacing:.6px; text-transform:uppercase; opacity:.52; }
   .fnote { margin-top:22px; font-size:11px; line-height:1.85; opacity:.5; max-width:880px; }
   .btn.sm { padding:11px 22px; font-size:11px; }
+
+  /* The month we are standing in, marked on each line */
+  .chart .last { fill:#E2CB92; filter:drop-shadow(0 0 6px rgba(226,203,146,.9));
+                 animation:pulse 2.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { r:5; opacity:1 } 50% { r:7; opacity:.75 } }
+  .two { grid-template-columns:repeat(3,1fr) !important; }
+  @media (max-width:1000px) { .two { grid-template-columns:1fr !important; } }
+  .kpis { grid-template-columns:repeat(5,1fr) !important; }
+  @media (max-width:1100px) { .kpis { grid-template-columns:repeat(2,1fr) !important; } }
 </style>
 </head>
 <body>
@@ -501,12 +510,13 @@
           ('median_price','Precio mediano','Median price','money'),
           ('closed_sales','Ventas cerradas','Closed sales','n'),
           ('days_on_market','Días en el mercado','Days on market','n'),
-          ('months_inventory','Meses de inventario','Months of inventory','d')] %}
+          ('months_inventory','Meses de inventario','Months of inventory','d'),
+          ('ppsf','Precio por pie²','Price per sq ft','money')] %}
         {% set k = market.snapshot[key] %}
         {% if k.now is not none %}
         <div class="kpi">
           <span>{{ name_es if es else name_en }}</span>
-          <b>{% if kind == 'money' %}{{ k.now|money }}{% elif kind == 'd' %}{{ k.now|round(1) }}{% else %}{{ k.now|round|int }}{% endif %}</b>
+          <b {% if kind != 'd' %}data-count="{{ k.now|round|int }}"{% if kind == 'money' %} data-money="1"{% endif %}{% endif %}>{% if kind == 'money' %}{{ k.now|money }}{% elif kind == 'd' %}{{ k.now|round(1) }}{% else %}{{ k.now|round|int }}{% endif %}</b>
           {% if k.yoy is not none %}
           <div class="yoy {{ 'up2' if k.yoy >= 0 else 'dn' }}">{{ '▲' if k.yoy >= 0 else '▼' }}
             {{ (k.yoy|abs)|round(1) }}% {{ 'interanual' if es else 'year over year' }}</div>
@@ -530,6 +540,7 @@
           <path class="line" d="{{ market.price.d }}"/>
           {% for p in market.price.dots %}<circle class="dot" cx="{{ p.x }}" cy="{{ p.y }}" r="2.6"
             style="animation-delay:{{ 1.2 + loop.index0 * 0.07 }}s"/>{% endfor %}
+          <circle class="last" cx="{{ market.price.dots[-1].x }}" cy="{{ market.price.dots[-1].y }}" r="5"/>
           <text class="axis" x="2" y="{{ market.price.h + 14 }}">{{ market.labels[0] }}</text>
           <text class="axis" x="{{ market.price.w }}" y="{{ market.price.h + 14 }}" text-anchor="end">{{ market.labels[-1] }}</text>
         </svg>
@@ -553,9 +564,30 @@
         </svg>
       </div>
       {% endif %}
+      {% if market.dom %}
+      <div class="chart">
+        <h3>{{ 'Días en el mercado' if es else 'Days on market' }}</h3>
+        <div class="n">{{ market.labels[0] }} — {{ market.labels[-1] }}{% if market.dom.change %} ·
+          <span class="{{ 'dn' if market.dom.change >= 0 else 'up2' }}">{{ '+' if market.dom.change >= 0 }}{{ market.dom.change|round(1) }}%</span>{% endif %}
+          · {{ 'menos es mejor' if es else 'lower is better' }}</div>
+        <svg viewBox="0 0 {{ market.dom.w }} {{ market.dom.h + 20 }}">
+          <defs><linearGradient id="gdom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#E2CB92" stop-opacity=".30"/>
+            <stop offset="1" stop-color="#E2CB92" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path class="fill" d="{{ market.dom.area }}" fill="url(#gdom)"/>
+          <path class="line" d="{{ market.dom.d }}"/>
+          {% for p in market.dom.dots %}<circle class="dot" cx="{{ p.x }}" cy="{{ p.y }}" r="2.6"
+            style="animation-delay:{{ loop.index0 * 0.05 }}s"><title>{{ p.p }}: {{ p.v|round|int }}</title></circle>{% endfor %}
+          <circle class="last" cx="{{ market.dom.dots[-1].x }}" cy="{{ market.dom.dots[-1].y }}" r="5"/>
+          <text class="axis" x="2" y="{{ market.dom.h + 14 }}">{{ market.labels[0] }}</text>
+          <text class="axis" x="{{ market.dom.w }}" y="{{ market.dom.h + 14 }}" text-anchor="end">{{ market.labels[-1] }}</text>
+        </svg>
+      </div>
+      {% endif %}
     </div>
-    <p class="sub" style="margin-top:20px">{{ 'Cifras del reporte mensual del MLS para' if es else 'From the monthly MLS report for' }}
-      {{ market.area }}, {{ 'cargadas por el broker.' if es else 'loaded by the broker.' }}</p>
+    <p class="sub" style="margin-top:20px">{{ 'Calculado sobre los cierres que reporta el MLS de la Miami Association of REALTORS® para' if es else 'Worked out from the closings the Miami Association of REALTORS® MLS reports for' }}
+      {{ market.area }} — {{ market.rows|length }} {{ 'meses, no una estimación.' if es else 'months, not an estimate.' }}</p>
   </div>
 </div>
 {% endif %}

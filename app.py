@@ -165,6 +165,7 @@ def home():
             shots = idx.photos(l['mls_no'], limit=1)
             l['mls_photo'] = shots[0] if shots else ''
     return render_template('home.html', agents=agents, listings=listings, places=places,
+                           areas=idx.AREAS,
                            market=market_for_home(), timeframes=timeframes(), fresh=fresh,
                            thanks=request.args.get('thanks'),
                            closed=store.office('closed_year'), volume=store.office('volume_year'))
@@ -190,7 +191,14 @@ def idx_search(slug=None):
         if not a:
             abort(404)
     c = {k: request.args.get(k, '') for k in
-         ('city', 'zip', 'kind', 'min_price', 'max_price', 'beds', 'baths')}
+         ('q', 'city', 'zip', 'kind', 'min_price', 'max_price', 'beds', 'baths',
+          'subtype', 'min_sqft', 'year_from')}
+    # One box, read for what it is: an MLS number goes straight to that listing.
+    read = idx.read_query(c.get('q'))
+    if read.get('mls_no'):
+        return redirect(url_for('idx_listing', mls_no=read['mls_no'], slug=slug) if slug
+                        else url_for('idx_listing', mls_no=read['mls_no']))
+    c.update({k: v for k, v in read.items() if k != 'mls_no'})
     page = max(1, int(request.args.get('page') or 1))
     rows, total, problem = [], None, None
     if not idx.configured():
@@ -205,7 +213,34 @@ def idx_search(slug=None):
             app.logger.warning('IDX search failed: %s', e)
     store.seen('buscar' + ('/' + slug if slug else ''))
     return render_template('idx_search.html', rows=rows, total=total, c=c, page=page,
-                           per_page=idx.PAGE, problem=problem, a=a,
+                           per_page=idx.PAGE, problem=problem, a=a, subtypes=idx.SUBTYPES,
+                           pages=((total + idx.PAGE - 1) // idx.PAGE) if total else 0)
+
+
+@app.route('/zona/<slug>')
+@app.route('/zona/<slug>/<agent>')
+def area_page(slug, agent=None):
+    """A page for a place. The same feed, with the city already chosen and its own words,
+    so it can be linked, shared and found rather than reached only through a form."""
+    area = idx.AREA_BY_SLUG.get(slug)
+    if not area:
+        abort(404)
+    a = store.q('SELECT * FROM agents WHERE slug=?', (agent,), one=True) if agent else None
+    if agent and not a:
+        abort(404)
+    _, name, city = area
+    kind = request.args.get('kind') or ''
+    rows, total, problem = [], None, None
+    try:
+        rows, total = idx.search({'place': city, 'kind': kind}, max(1, int(request.args.get('page') or 1)))
+    except Exception:
+        problem = ('El MLS no respondió. Intente de nuevo en un momento.'
+                   if lang() == 'es' else 'The MLS did not answer. Try again in a moment.')
+    store.seen('zona/' + slug)
+    page = max(1, int(request.args.get('page') or 1))
+    return render_template('idx_area.html', area=area, name=name, city=city, a=a,
+                           rows=rows, total=total, problem=problem, kind=kind, page=page,
+                           counts=idx.area_counts(city), areas=idx.AREAS,
                            pages=((total + idx.PAGE - 1) // idx.PAGE) if total else 0)
 
 

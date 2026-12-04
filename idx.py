@@ -9,6 +9,7 @@ Nothing is stored. Every search goes to the MLS and the answer is thrown away.
 """
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,6 +44,32 @@ def _get(params, select=SELECT):
         return json.loads(r.read().decode())
 
 
+# What the Miami feed actually carries, in the order people look for it.
+SUBTYPES = [
+    ('Condominium', 'Condominio', 'Condo'),
+    ('Single Family Residence', 'Casa', 'Single family'),
+    ('Townhouse', 'Townhouse', 'Townhouse'),
+    ('Apartment', 'Apartamento', 'Apartment'),
+    ('Villa', 'Villa', 'Villa'),
+    ('Multi Family', 'Multifamiliar', 'Multi family'),
+    ('Duplex', 'Dúplex', 'Duplex'),
+]
+ZIP = re.compile(r'^\d{5}$')
+MLSNO = re.compile(r'^[A-Za-z]{1,2}\d{6,9}$')
+
+
+def read_query(q):
+    """What one box of free text means: a ZIP, an MLS number, or a place."""
+    q = (q or '').strip()
+    if not q:
+        return {}
+    if MLSNO.match(q):
+        return {'mls_no': q.upper()}
+    if ZIP.match(q):
+        return {'zip': q}
+    return {'place': q}
+
+
 def build_filter(c):
     """Active, IDX-participating listings only — the rest never leaves the MLS."""
     parts = ["StandardStatus eq 'Active'"]
@@ -51,12 +78,20 @@ def build_filter(c):
         parts.append("PropertyType eq 'Residential Lease'")
     elif kind == 'sale':
         parts.append("PropertyType eq 'Residential'")
+    # One box: a place can be the city or the subdivision, and people type either.
+    place = (c.get('place') or '').strip()
+    if place:
+        parts.append(f'(contains(City,{_quote(place)}) or contains(SubdivisionName,{_quote(place)}))')
     if c.get('city'):
         parts.append(f"contains(City,{_quote(c['city'].strip())})")
     if c.get('zip'):
         parts.append(f"PostalCode eq {_quote(c['zip'].strip())}")
+    sub = (c.get('subtype') or '').strip()
+    if sub in {t[0] for t in SUBTYPES}:
+        parts.append(f'PropertySubType eq {_quote(sub)}')
     for field, key, op in (('ListPrice', 'min_price', 'ge'), ('ListPrice', 'max_price', 'le'),
-                           ('BedroomsTotal', 'beds', 'ge'), ('BathroomsTotalInteger', 'baths', 'ge')):
+                           ('BedroomsTotal', 'beds', 'ge'), ('BathroomsTotalInteger', 'baths', 'ge'),
+                           ('LivingArea', 'min_sqft', 'ge'), ('YearBuilt', 'year_from', 'ge')):
         v = (c.get(key) or '').strip() if isinstance(c.get(key), str) else c.get(key)
         if v not in (None, ''):
             try:
@@ -196,4 +231,43 @@ def featured(limit=6, kind=''):
         out.append(row)
         if len(out) >= limit:
             break
+    return out
+
+
+# ── The areas the office works ───────────────────────────────────────────────
+# A page per place, because "casas en Doral" is what people type into Google —
+# not "search". Each one is the same live feed with the city already chosen.
+AREAS = [
+    ('doral', 'Doral', 'Doral'),
+    ('brickell', 'Brickell', 'Brickell'),
+    ('aventura', 'Aventura', 'Aventura'),
+    ('miami-beach', 'Miami Beach', 'Miami Beach'),
+    ('coral-gables', 'Coral Gables', 'Coral Gables'),
+    ('hialeah', 'Hialeah', 'Hialeah'),
+    ('edgewater', 'Edgewater', 'Edgewater'),
+    ('hialeah-gardens', 'Hialeah Gardens', 'Hialeah Gardens'),
+    ('kendall', 'Kendall', 'Kendall'),
+    # Left last on purpose: it is the whole city, not a neighbourhood.
+    ('miami', 'Miami', 'Miami'),
+]
+AREA_BY_SLUG = {a[0]: a for a in AREAS}
+
+
+def area_counts(slug_city):
+    """How many are for sale and how many for lease right now, for the page's own header."""
+    out = {}
+    for kind, ptype in (('sale', 'Residential'), ('lease', 'Residential Lease')):
+        # Brickell and Downtown are not cities, they are places inside Miami, so a page
+        # for one has to look at the subdivision too or it comes back empty.
+        flt = (f"StandardStatus eq 'Active' and PropertyType eq '{ptype}' "
+               f"and (contains(City,{_quote(slug_city)}) "
+               f"or contains(SubdivisionName,{_quote(slug_city)}))")
+        try:
+            headers = {'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/json'}
+            url = BASE.rstrip('/') + '/Property?' + urllib.parse.urlencode(
+                {'$filter': flt, '$count': 'true', '$top': 1, '$select': 'ListingId'})
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as r:
+                out[kind] = json.loads(r.read().decode()).get('@odata.count')
+        except Exception:
+            out[kind] = None
     return out

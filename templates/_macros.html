@@ -106,7 +106,7 @@
         <a href="{{ url_for('idx_search', kind='sale') }}">{{ 'Comprar' if es else 'Buy' }}<i></i></a>
         <span class="sub">
           <a href="{{ url_for('idx_search', kind='sale') }}">{{ 'Buscar en venta' if es else 'Search for sale' }}</a>
-          <a href="{{ url_for('idx_search', kind='sale') }}#zonas">{{ 'Por zona' if es else 'By area' }}</a>
+          <a href="{{ url_for('home') }}#zonas">{{ 'Por zona' if es else 'By area' }}</a>
           <a href="{{ url_for('home') }}#mercado">{{ 'El mercado hoy' if es else 'The market today' }}</a>
         </span>
       </span>

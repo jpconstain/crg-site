@@ -139,6 +139,26 @@
             text-decoration:none; transition:.3s; }
   .lang a:hover { border-color:var(--champagne); }
   .lang a.on { color:#07121F; background:var(--champagne); border-color:var(--champagne); }
+
+  /* Buy / Rent, one box, and the rest folded away until it is wanted */
+  form.f .tabs { grid-column:1/-1; display:flex; gap:8px; margin-bottom:4px; }
+  form.f .tabs button { background:rgba(255,255,255,.05); border:1px solid var(--line);
+    color:var(--muted); border-radius:30px; padding:9px 22px; cursor:pointer;
+    font:600 11px var(--sans); letter-spacing:1.6px; text-transform:uppercase; transition:.25s; }
+  form.f .tabs button:hover { border-color:var(--champagne); color:var(--cream); }
+  form.f .tabs button.on { background:var(--champagne); border-color:var(--champagne); color:#07121F; }
+  form.f .one { grid-column:1/-1; display:flex; gap:10px; }
+  form.f .one input { flex:1; font-size:15px; padding:14px 16px; }
+  form.f .adv { grid-column:1/-1; }
+  form.f .adv summary { cursor:pointer; color:var(--champagne); font-size:11px; letter-spacing:1.8px;
+    text-transform:uppercase; padding:6px 0; list-style:none; }
+  form.f .adv summary::-webkit-details-marker { display:none; }
+  form.f .adv summary::before { content:'+ '; }
+  form.f .adv[open] summary::before { content:'– '; }
+  form.f .advgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; padding-top:10px; }
+  @media (max-width:900px) { form.f .advgrid { grid-template-columns:repeat(2,1fr); } }
+  form.f .advgrid .go { grid-column:1/-1; display:flex; gap:14px; align-items:center; }
+  form.f .count-line { grid-column:1/-1; color:var(--muted); font-size:13px; }
 </style>
 {{ chrome_css() }}
 </head>
@@ -174,26 +194,49 @@
     {% endif %}
 
     <form class="f" method="get">
-      <div><label>{{ 'Ciudad' if es else 'City' }}</label>
-        <input name="city" value="{{ c.city }}" placeholder="Doral, Aventura, Brickell…"></div>
-      <div><label>{{ 'Código postal' if es else 'ZIP' }}</label>
-        <input name="zip" value="{{ c.zip }}" placeholder="33178"></div>
-      <div><label>{{ 'Venta o renta' if es else 'Sale or lease' }}</label>
-        <select name="kind">
-          <option value="" {{ 'selected' if not c.kind }}>{{ 'Cualquiera' if es else 'Either' }}</option>
-          <option value="sale" {{ 'selected' if c.kind == 'sale' }}>{{ 'En venta' if es else 'For sale' }}</option>
-          <option value="lease" {{ 'selected' if c.kind == 'lease' }}>{{ 'En renta' if es else 'For lease' }}</option>
-        </select></div>
-      <div><label>{{ 'Desde' if es else 'From' }}</label>
-        <input name="min_price" type="number" step="1000" value="{{ c.min_price }}" placeholder="$"></div>
-      <div><label>{{ 'Hasta' if es else 'To' }}</label>
-        <input name="max_price" type="number" step="1000" value="{{ c.max_price }}" placeholder="$"></div>
-      <div><label>{{ 'Habitaciones' if es else 'Beds' }}</label>
-        <input name="beds" type="number" step="1" min="0" value="{{ c.beds }}"></div>
-      <div class="go">
-        <button class="btn">{{ 'Buscar' if es else 'Search' }}</button>
-        <a class="clear" href="{{ url_for(request.endpoint, slug=a.slug) if a else url_for(request.endpoint) }}">{{ 'Limpiar' if es else 'Clear' }}</a>
+      <div class="tabs">
+        <button type="submit" name="kind" value="" class="{{ 'on' if not c.kind }}">{{ 'Todo' if es else 'All' }}</button>
+        <button type="submit" name="kind" value="sale" class="{{ 'on' if c.kind == 'sale' }}">{{ 'Comprar' if es else 'Buy' }}</button>
+        <button type="submit" name="kind" value="lease" class="{{ 'on' if c.kind == 'lease' }}">{{ 'Rentar' if es else 'Rent' }}</button>
       </div>
+
+      <div class="one">
+        <input name="q" value="{{ c.q }}" autocomplete="off"
+               placeholder="{{ 'Ciudad, código postal, subdivisión o número de MLS…' if es else 'City, ZIP, subdivision or MLS number…' }}">
+        <button class="btn" type="submit">{{ 'Buscar' if es else 'Search' }}</button>
+      </div>
+
+      <details class="adv" {{ 'open' if c.subtype or c.min_price or c.max_price or c.beds or c.baths or c.min_sqft or c.year_from }}>
+        <summary>{{ 'Búsqueda avanzada' if es else 'Advanced search' }}</summary>
+        <div class="advgrid">
+          <div><label>{{ 'Tipo' if es else 'Type' }}</label>
+            <select name="subtype">
+              <option value="">{{ 'Cualquiera' if es else 'Any' }}</option>
+              {% for value, name_es, name_en in subtypes %}
+              <option value="{{ value }}" {{ 'selected' if c.subtype == value }}>{{ name_es if es else name_en }}</option>
+              {% endfor %}
+            </select></div>
+          <div><label>{{ 'Desde' if es else 'From' }}</label>
+            <input name="min_price" type="number" step="1000" value="{{ c.min_price }}" placeholder="$"></div>
+          <div><label>{{ 'Hasta' if es else 'To' }}</label>
+            <input name="max_price" type="number" step="1000" value="{{ c.max_price }}" placeholder="$"></div>
+          <div><label>{{ 'Habitaciones' if es else 'Beds' }}</label>
+            <input name="beds" type="number" step="1" min="0" value="{{ c.beds }}"></div>
+          <div><label>{{ 'Baños' if es else 'Baths' }}</label>
+            <input name="baths" type="number" step="1" min="0" value="{{ c.baths }}"></div>
+          <div><label>{{ 'Pies² mínimos' if es else 'Min sq ft' }}</label>
+            <input name="min_sqft" type="number" step="50" min="0" value="{{ c.min_sqft }}"></div>
+          <div><label>{{ 'Construida desde' if es else 'Built from' }}</label>
+            <input name="year_from" type="number" step="1" min="1900" max="2030" value="{{ c.year_from }}"></div>
+          <div class="go">
+            <button class="btn" type="submit">{{ 'Aplicar' if es else 'Apply' }}</button>
+            <a class="clear" href="{{ url_for(request.endpoint, slug=a.slug) if a else url_for(request.endpoint) }}">{{ 'Limpiar' if es else 'Clear' }}</a>
+          </div>
+        </div>
+      </details>
+
+      {% if total is not none %}<div class="count-line"><span class="count" data-n="{{ total }}">0</span>
+        {{ 'propiedades' if es else 'listings' }}</div>{% endif %}
     </form>
   </div>
 </div>

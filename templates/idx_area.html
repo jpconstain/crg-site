@@ -1,0 +1,123 @@
+<!doctype html>
+{% from '_macros.html' import chrome, chrome_css %}
+<html lang="{{ lang }}">
+{% set es = lang == 'es' %}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ ('Propiedades en ' if es else 'Homes in ') ~ name }} · {{ brand.name }}</title>
+<meta name="description" content="{{ ('Casas, condominios y rentas activas en ' ~ name ~ ', Miami-Dade, directo del MLS.') if es else ('Active homes, condos and rentals in ' ~ name ~ ', Miami-Dade, straight from the MLS.') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+{% include '_idx_styles.html' %}
+{{ chrome_css() }}
+</head>
+<body>
+{{ chrome(brand, es, url_for, '') }}
+
+<div class="band">
+  <div class="aurora"></div>
+  <div class="inner">
+    <h1>{% for w in ((('Propiedades en ' if es else 'Homes in ') ~ name)).split() %}<span class="w" style="animation-delay:{{ 0.1 + loop.index0 * 0.1 }}s">{{ w }}</span>{{ ' ' }}{% endfor %}</h1>
+    <p class="lede">
+      {% if counts.sale is not none %}<span class="count" data-n="{{ counts.sale }}">0</span> {{ 'en venta' if es else 'for sale' }}{% endif %}
+      {% if counts.lease is not none %} · <span class="count2" data-n="{{ counts.lease }}">0</span> {{ 'en renta' if es else 'for lease' }}{% endif %}
+      · {{ 'activas ahora en el MLS de Miami.' if es else 'active right now in the Miami MLS.' }}
+    </p>
+
+    {% if a %}
+    <div class="who">
+      {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">{% else %}<div class="ph"></div>{% endif %}
+      <div class="n">
+        <div class="nm">{{ a.name }}</div>
+        <div class="tt">{{ a.title or 'Realtor®' }} · {{ brand.name }}</div>
+        <div class="li">{% if a.license_no %}{{ 'Licencia' if es else 'Licence' }} {{ a.license_no }}{% endif %}</div>
+      </div>
+      <div class="cta">
+        {% if a.whatsapp %}<a class="pill" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>{% endif %}
+        <a class="pill" href="{{ url_for('agent_page', slug=a.slug) }}#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <form class="f" method="get">
+      <div class="tabs">
+        <button type="submit" name="kind" value="" class="{{ 'on' if not kind }}">{{ 'Todo' if es else 'All' }}</button>
+        <button type="submit" name="kind" value="sale" class="{{ 'on' if kind == 'sale' }}">{{ 'Comprar' if es else 'Buy' }}</button>
+        <button type="submit" name="kind" value="lease" class="{{ 'on' if kind == 'lease' }}">{{ 'Rentar' if es else 'Rent' }}</button>
+        <a class="pill" style="margin-left:auto" href="{{ url_for('idx_search', city=city, kind=kind) }}">{{ 'Afinar la búsqueda' if es else 'Refine the search' }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="wrap">
+  {% if problem %}
+    <div class="empty">{{ problem }}</div>
+  {% elif rows %}
+    <div class="grid">
+      {% for l in rows %}
+      <a class="card" href="{{ url_for('idx_listing', mls_no=l.mls_no, slug=a.slug) if a else url_for('idx_listing', mls_no=l.mls_no) }}">
+        <div class="shot">
+          {% if l.cover %}<i style="background-image:url('{{ l.cover }}')"></i>
+          {% else %}<div class="nophoto">{{ 'Sin foto' if es else 'No photo' }}</div>{% endif %}
+          <span class="tag">{{ ('En renta' if es else 'For lease') if l.kind == 'lease' else ('En venta' if es else 'For sale') }}</span>
+          <div class="onshot">
+            <div class="price">${{ '{:,.0f}'.format(l.price) }}{{ '/mes' if l.kind == 'lease' and es else ('/mo' if l.kind == 'lease' else '') }}</div>
+            <div class="addr">{{ l.address or (l.area ~ (' · dirección reservada' if es else ' · address withheld')) }}</div>
+          </div>
+        </div>
+        <div class="b">
+          <div class="meta">{{ l.beds or '—' }} {{ 'hab' if es else 'bd' }} · {{ l.baths or '—' }} {{ 'baños' if es else 'ba' }}{% if l.sqft %} · {{ '{:,.0f}'.format(l.sqft) }} sq ft{% endif %}{% if l.type %}<br>{{ l.type }}{% endif %}</div>
+          <div class="by">MLS {{ l.mls_no }}{% if l.office %} · {{ l.office }}{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% if pages > 1 %}
+    <div class="pager">
+      {% if page > 1 %}<a href="{{ url_for(request.endpoint, slug=area[0], agent=a.slug, page=page-1, kind=kind) if a else url_for(request.endpoint, slug=area[0], page=page-1, kind=kind) }}">{{ 'Anterior' if es else 'Previous' }}</a>{% endif %}
+      <span>{{ 'Página' if es else 'Page' }} {{ page }} / {{ pages }}</span>
+      {% if page < pages %}<a href="{{ url_for(request.endpoint, slug=area[0], agent=a.slug, page=page+1, kind=kind) if a else url_for(request.endpoint, slug=area[0], page=page+1, kind=kind) }}">{{ 'Siguiente' if es else 'Next' }}</a>{% endif %}
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="empty">{{ 'Ahora mismo no hay nada activo aquí con ese filtro.' if es else 'Nothing active here with that filter right now.' }}</div>
+  {% endif %}
+
+  <div class="otras">
+    <h2>{{ 'Otras zonas' if es else 'Other areas' }}</h2>
+    <div class="chips">
+      {% for s, n, cty in areas %}{% if s != area[0] %}
+      <a href="{{ url_for('area_page', slug=s, agent=a.slug) if a else url_for('area_page', slug=s) }}">{{ n }}</a>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+
+  <p class="note">
+    {{ 'Los listados de otras oficinas se muestran con la oficina que los tiene. Información del MLS de la Miami Association of REALTORS®, considerada confiable pero no garantizada.' if es else 'Listings held by other brokerages are shown with the office that holds them. Information from the Miami Association of REALTORS® MLS, deemed reliable but not guaranteed.' }}</p>
+</div>
+
+<style>
+  .otras { margin-top:52px; padding-top:30px; border-top:1px solid var(--line); }
+  .otras h2 { font-family:var(--serif); font-weight:300; font-size:26px; margin:0 0 14px; }
+  .otras .chips { display:flex; flex-wrap:wrap; gap:9px; }
+  .otras .chips a { padding:10px 18px; border:1px solid var(--line); border-radius:30px;
+    color:var(--champagne); text-decoration:none; font-size:12.5px; transition:.25s; }
+  .otras .chips a:hover { border-color:var(--champagne); transform:translateY(-2px); }
+  form.f .tabs { display:flex; gap:8px; align-items:center; }
+</style>
+<script>
+  document.querySelectorAll('.count,.count2').forEach(function (el) {
+    var target = parseInt(el.dataset.n || '0', 10), t0 = null;
+    requestAnimationFrame(function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / 1000, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    });
+  });
+</script>
+</body>
+</html>

@@ -318,6 +318,16 @@
   @media (max-width:1000px) { .two { grid-template-columns:1fr !important; } }
   .kpis { grid-template-columns:repeat(5,1fr) !important; }
   @media (max-width:1100px) { .kpis { grid-template-columns:repeat(2,1fr) !important; } }
+
+  .zonas { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:24px; }
+  @media (max-width:980px) { .zonas { grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:600px) { .zonas { grid-template-columns:repeat(2,1fr); } }
+  .zonas a { display:block; padding:18px 16px; border:1px solid var(--line); border-radius:14px;
+    text-decoration:none; color:inherit; background:rgba(243,238,225,.03); transition:.35s; }
+  .zonas a:hover { transform:translateY(-4px); border-color:rgba(226,203,146,.5); }
+  .zonas b { display:block; font-family:var(--serif); font-size:21px; font-weight:400; }
+  .zonas span { display:block; margin-top:3px; font-size:10px; letter-spacing:1.8px;
+    text-transform:uppercase; opacity:.55; }
 </style>
 {{ chrome_css() }}
 </head>
@@ -470,6 +480,22 @@
   </div>
 </div>
 {% endif %}
+
+<div class="wrap" id="zonas">
+  <div class="sec reveal">
+    <div class="head">
+      <div><div class="no">04</div><h2>{{ 'Por zona' if es else 'By area' }}</h2>
+        <div class="sub">{{ 'Lo que hay activo hoy en cada una, del MLS.' if es else 'What is active today in each one, from the MLS.' }}</div></div>
+    </div>
+    <div class="rule"></div>
+    <div class="zonas">
+      {% for slug, name, city in areas %}
+      <a href="{{ url_for('area_page', slug=slug) }}"><b>{{ name }}</b><span>{{ 'ver propiedades' if es else 'see homes' }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
 <div class="wrap" id="proceso">
   <div class="sec reveal">
     <div class="head"><div><div class="no">04</div><h2>{{ 'Cómo trabajamos' if es else 'How we work' }}</h2>

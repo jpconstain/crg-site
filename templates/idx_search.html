@@ -159,6 +159,23 @@
   @media (max-width:900px) { form.f .advgrid { grid-template-columns:repeat(2,1fr); } }
   form.f .advgrid .go { grid-column:1/-1; display:flex; gap:14px; align-items:center; }
   form.f .count-line { grid-column:1/-1; color:var(--muted); font-size:13px; }
+
+  /* The same film the front page opens with, behind the search. The aurora stays
+     underneath it: on a phone that refuses to autoplay, the band is still alive. */
+  /* Tall enough for the film to be a place, not a strip. Only as much scrim as the
+     words need to stay legible — the point is to see the house. */
+  .band { position:relative; isolation:isolate; min-height:74svh; display:flex;
+          align-items:flex-end; overflow:hidden; }
+  .band .vid { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .band .veil { position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(6,16,28,.52) 0%, rgba(6,16,28,.22) 38%,
+               rgba(6,16,28,.62) 74%, rgba(6,16,28,.96) 100%); }
+  .band .aurora { z-index:0; opacity:.5; }
+  .band .inner { position:relative; z-index:2; width:100%; padding-bottom:38px; }
+  .band h1 { text-shadow:0 2px 30px rgba(0,0,0,.55); }
+  .band .lede { text-shadow:0 1px 16px rgba(0,0,0,.6); }
+  @media (max-width:760px) { .band { min-height:62svh; } }
+  @media (prefers-reduced-motion:reduce) { .band .vid { display:none; } }
 </style>
 {{ chrome_css() }}
 </head>
@@ -167,7 +184,11 @@
 <div class="progress" id="prog"></div>
 
 <div class="band">
+  <video class="vid" autoplay muted loop playsinline preload="auto">
+    <source src="{{ url_for('static', filename='hero.mp4') }}" type="video/mp4">
+  </video>
   <div class="aurora"></div>
+  <div class="veil"></div>
   <div class="inner">
     
 

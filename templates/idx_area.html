@@ -17,7 +17,11 @@
 {{ chrome(brand, es, url_for, '') }}
 
 <div class="band">
+  <video class="vid" autoplay muted loop playsinline preload="auto">
+    <source src="{{ url_for('static', filename='hero.mp4') }}" type="video/mp4">
+  </video>
   <div class="aurora"></div>
+  <div class="veil"></div>
   <div class="inner">
     <h1>{% for w in ((('Propiedades en ' if es else 'Homes in ') ~ name)).split() %}<span class="w" style="animation-delay:{{ 0.1 + loop.index0 * 0.1 }}s">{{ w }}</span>{{ ' ' }}{% endfor %}</h1>
     <p class="lede">
@@ -107,6 +111,23 @@
     color:var(--champagne); text-decoration:none; font-size:12.5px; transition:.25s; }
   .otras .chips a:hover { border-color:var(--champagne); transform:translateY(-2px); }
   form.f .tabs { display:flex; gap:8px; align-items:center; }
+
+  /* The same film the front page opens with, behind the search. The aurora stays
+     underneath it: on a phone that refuses to autoplay, the band is still alive. */
+  /* Tall enough for the film to be a place, not a strip. Only as much scrim as the
+     words need to stay legible — the point is to see the house. */
+  .band { position:relative; isolation:isolate; min-height:74svh; display:flex;
+          align-items:flex-end; overflow:hidden; }
+  .band .vid { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .band .veil { position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(180deg, rgba(6,16,28,.52) 0%, rgba(6,16,28,.22) 38%,
+               rgba(6,16,28,.62) 74%, rgba(6,16,28,.96) 100%); }
+  .band .aurora { z-index:0; opacity:.5; }
+  .band .inner { position:relative; z-index:2; width:100%; padding-bottom:38px; }
+  .band h1 { text-shadow:0 2px 30px rgba(0,0,0,.55); }
+  .band .lede { text-shadow:0 1px 16px rgba(0,0,0,.6); }
+  @media (max-width:760px) { .band { min-height:62svh; } }
+  @media (prefers-reduced-motion:reduce) { .band .vid { display:none; } }
 </style>
 <script>
   document.querySelectorAll('.count,.count2').forEach(function (el) {

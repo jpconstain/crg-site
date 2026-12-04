@@ -74,6 +74,28 @@ def card_data(agent, brand, photo=None):
     if site:
         data['search'] = f'{site}/buscar/{slug}' if not agent['is_broker'] else f'{site}/buscar'
         data['valuation'] = base.get('valuation') or f'{site}/p/a/{slug}'
+    # A sales associate is not a broker. The card's own wording says "Broker & Founder",
+    # "Real Estate Broker · FL" and "Licensed Real Estate Broker" — true of the broker and
+    # a misstatement of licence status on anybody else's card, which is a DBPR matter and
+    # not a matter of taste. Their cards carry their own role instead.
+    if not agent['is_broker']:
+        title = (agent['title'] or '').strip()
+        data['roles'] = {
+            'es': {'role': title or 'Asesor inmobiliario',
+                   'specH': 'FICHA DEL AGENTE',
+                   'sTypeV': 'Asociado de ventas · FL',
+                   'badge': 'Asociado licenciado',
+                   'legal': 'Licensed Real Estate Sales Associate'},
+            'en': {'role': title or 'Realtor®',
+                   'specH': 'AGENT SPEC SHEET',
+                   'sTypeV': 'Sales Associate · FL',
+                   'badge': 'Licensed Sales Associate',
+                   'legal': 'Licensed Real Estate Sales Associate'},
+        }
+        # And nothing of the broker's own bleeds onto their card: no areas they never
+        # claimed, no Instagram that is not theirs.
+        data['areas'] = areas
+        data['instagram'] = (agent['instagram'] or '').lstrip('@')
     if photo:
         data['photo'] = photo
     elif not agent['is_broker']:

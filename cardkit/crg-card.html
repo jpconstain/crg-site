@@ -280,7 +280,16 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(el=>{ if(typeof t[el.dataset.t]==="string") el.textContent=t[el.dataset.t]; });
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
   $("services").innerHTML = t.svc.map(s=>`<div class="s">${ICON[s[0]]}<b>${s[1]}</b><small>${s[2]}</small></div>`).join("");
-  $("badges").innerHTML = t.badges.map(b=>`<div class="badge"><b>${b[0]}</b><small>${b[1]}</small></div>`).join("");
+  const R = CARD.roles && CARD.roles[lang];
+  const badges = R && R.badge ? t.badges.map((b,i)=>i===0?[b[0],R.badge]:b) : t.badges;
+  $("badges").innerHTML = badges.map(b=>`<div class="badge"><b>${b[0]}</b><small>${b[1]}</small></div>`).join("");
+  // Whoever the card belongs to, it states their own licence role — never the broker's.
+  if (R) {
+    const put=(sel,v)=>{const e=document.querySelector(sel); if(e&&v) e.textContent=v;};
+    put('[data-t="role"]', R.role);
+    put('[data-t="specH"]', R.specH);
+    put('[data-t="sTypeV"]', R.sTypeV);
+  }
 }
 function init(){
   $("name").textContent=full; $("licNo").textContent=CARD.license;
@@ -292,7 +301,8 @@ function init(){
   $("waBtn").href="https://wa.me/"+CARD.whatsapp; $("callBtn").href="tel:"+CARD.phone; $("mailBtn").href="mailto:"+CARD.email;
   $("searchBtn").href=CARD.search; $("valBtn").href=CARD.valuation;
   $("areas").innerHTML = CARD.areas.map(a=>`<span class="area">${a}</span>`).join("");
-  $("legalName").textContent=CARD.company+" · Licensed Real Estate Broker";
+  const ROLE = CARD.roles && (CARD.roles.en || CARD.roles.es);
+  $("legalName").textContent=CARD.company+" · "+((ROLE&&ROLE.legal)||"Licensed Real Estate Broker");
   $("legalLine").textContent=CARD.address+" · Lic. "+CARD.license;
   render();
 }
@@ -300,8 +310,8 @@ function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); c
 async function copy(text,m){ try{ await navigator.clipboard.writeText(text); toast(m); }catch(e){ toast(text); } }
 function vcard(){
   return ["BEGIN:VCARD","VERSION:3.0",`N:${CARD.last};${CARD.first};;;`,`FN:${full}`,`ORG:${CARD.company}`,
-    `TITLE:${lang==="es"?"Broker & Fundador":"Broker & Founder"}`,`TEL;TYPE=CELL,VOICE:${CARD.phone}`,`EMAIL;TYPE=WORK:${CARD.email}`,
-    `URL:${CARD.website}`,`ADR;TYPE=WORK:;;${CARD.address};;;;`,`NOTE:Licensed Real Estate Broker · ${CARD.license} · Buy · Sell · Invest`,"END:VCARD"].join("\r\n");
+    `TITLE:${(CARD.roles&&CARD.roles[lang]&&CARD.roles[lang].role)||(lang==="es"?"Broker & Fundador":"Broker & Founder")}`,`TEL;TYPE=CELL,VOICE:${CARD.phone}`,`EMAIL;TYPE=WORK:${CARD.email}`,
+    `URL:${CARD.website}`,`ADR;TYPE=WORK:;;${CARD.address};;;;`,`NOTE:${(CARD.roles&&(CARD.roles.en||CARD.roles.es)||{}).legal||"Licensed Real Estate Broker"} · ${CARD.license} · Buy · Sell · Invest`,"END:VCARD"].join("\r\n");
 }
 const inViewer = !!(window.claude && claude.use);
 const dlP = inViewer ? Promise.race([claude.use("downloads").catch(()=>null), new Promise(r=>setTimeout(()=>r(null),8000))]) : Promise.resolve(null);

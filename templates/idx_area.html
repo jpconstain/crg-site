@@ -17,8 +17,9 @@
 {{ chrome(brand, es, url_for, '') }}
 
 <div class="band">
-  <video class="vid" autoplay muted loop playsinline preload="auto">
-    <source src="{{ url_for('static', filename='hero.mp4') }}" type="video/mp4">
+  <video class="vid" autoplay muted loop playsinline preload="auto"
+         poster="{{ url_for('static', filename='hero-miami.jpg') }}">
+    <source src="{{ url_for('static', filename='hero-miami.mp4') }}" type="video/mp4">
   </video>
   <div class="aurora"></div>
   <div class="veil"></div>
@@ -116,8 +117,13 @@
      underneath it: on a phone that refuses to autoplay, the band is still alive. */
   /* Tall enough for the film to be a place, not a strip. Only as much scrim as the
      words need to stay legible — the point is to see the house. */
+  /* The skyline is the background itself, so the band is never an empty navy
+     rectangle: before the film loads, if it fails, or if the visitor asked for
+     less movement. The video simply plays on top of it. */
   .band { position:relative; isolation:isolate; min-height:74svh; display:flex;
-          align-items:flex-end; overflow:hidden; }
+          align-items:flex-end; overflow:hidden;
+          background:#06101C url("{{ url_for('static', filename='hero-miami.jpg') }}")
+                     center/cover no-repeat; }
   .band .vid { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
   .band .veil { position:absolute; inset:0; z-index:1; pointer-events:none;
     background:linear-gradient(180deg, rgba(6,16,28,.52) 0%, rgba(6,16,28,.22) 38%,
@@ -127,6 +133,7 @@
   .band h1 { text-shadow:0 2px 30px rgba(0,0,0,.55); }
   .band .lede { text-shadow:0 1px 16px rgba(0,0,0,.6); }
   @media (max-width:760px) { .band { min-height:62svh; } }
+  /* Reduced motion means no moving picture — not a blank wall. The still stays. */
   @media (prefers-reduced-motion:reduce) { .band .vid { display:none; } }
 </style>
 <script>

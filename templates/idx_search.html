@@ -1,4 +1,5 @@
 <!doctype html>
+{% from '_macros.html' import chrome, chrome_css %}
 <html lang="{{ lang }}">
 {% set es = lang == 'es' %}
 <head>
@@ -139,21 +140,16 @@
   .lang a:hover { border-color:var(--champagne); }
   .lang a.on { color:#07121F; background:var(--champagne); border-color:var(--champagne); }
 </style>
+{{ chrome_css() }}
 </head>
 <body>
+{{ chrome(brand, es, url_for, "buy") }}
 <div class="progress" id="prog"></div>
 
 <div class="band">
   <div class="aurora"></div>
   <div class="inner">
-    <div class="nav">
-      <a class="b" href="{{ url_for('home') }}">{{ brand.name }}</a>
-      <div style="display:flex;gap:9px">
-        {% if a %}<a class="pill" href="{{ url_for('agent_page', slug=a.slug) }}">{{ 'Su página' if es else 'Their page' }}</a>{% endif %}
-        <span class="lang"><a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a><a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a></span>
-        <a class="pill" href="{{ url_for('home') }}">{{ 'Inicio' if es else 'Home' }}</a>
-      </div>
-    </div>
+    
 
     <h1>{% for w in (('Todo el mercado' if es else 'The whole market')).split() %}<span class="w" style="animation-delay:{{ 0.1 + loop.index0 * 0.1 }}s">{{ w }}</span>{{ ' ' }}{% endfor %}<span class="w" style="animation-delay:.45s"><em>{{ 'de Miami' if es else 'in Miami' }}</em></span></h1>
     <p class="lede">

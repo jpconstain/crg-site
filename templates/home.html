@@ -1,4 +1,5 @@
 <!doctype html>
+{% from '_macros.html' import chrome, chrome_css %}
 <html lang="{{ lang }}">
 {% import '_macros.html' as art %}
 {% set es = lang == 'es' %}
@@ -318,23 +319,12 @@
   .kpis { grid-template-columns:repeat(5,1fr) !important; }
   @media (max-width:1100px) { .kpis { grid-template-columns:repeat(2,1fr) !important; } }
 </style>
+{{ chrome_css() }}
 </head>
 <body>
 <div class="progress" id="bar"></div>
 
-<div class="nav" id="nav">
-  <a class="b" href="/">{{ brand.name }}</a>
-  <div class="m">
-    <a href="#servicios">{{ 'Servicios' if es else 'Services' }}</a>
-    {% if listings %}<a href="#casas">{{ 'Propiedades' if es else 'Properties' }}</a>{% endif %}
-    {% if market %}<a href="#mercado">{{ 'El mercado' if es else 'The market' }}</a>{% endif %}
-    <a href="#hablemos">{{ 'Contacto' if es else 'Contact' }}</a>
-  </div>
-  <div class="lang">
-    <a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a>
-    <a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a>
-  </div>
-</div>
+{{ chrome(brand, es, url_for, "home") }}
 
 <header class="hero">
   <div class="sky"></div>

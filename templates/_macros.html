@@ -72,3 +72,137 @@
 {% macro prop_status(s) -%}
 <span class="pill {{ 'ok' if s in ('Active','Available') else 'gold' if s in ('In escrow','Under contract','Application','Offer submitted') else 'dark' if s == 'Coming soon' else 'warn' if s in ('Touring','Searching') else '' }}">{{ s }}</span>
 {%- endmacro %}
+
+{# ── The header every page wears ──────────────────────────────────────────
+   A thin bar with how to reach the office, then the navigation. Written once
+   here so the realtor pages, the search and a listing all carry the same one. #}
+{% macro chrome(brand, es, url_for, active='') -%}
+<div class="crg-top">
+  <div class="in">
+    <div class="crg-who">
+      {% if brand.broker %}<span class="nm">{{ brand.broker }}</span>{% endif %}
+      <a href="{{ url_for('home') }}#hablemos">{{ 'Escríbanos' if es else 'Contact us' }}</a>
+      {% if brand.phone %}<a href="tel:{{ brand.phone }}">{{ brand.phone }}</a>{% endif %}
+    </div>
+    <div class="crg-side">
+      {% if brand.instagram %}<a href="https://instagram.com/{{ brand.instagram|replace('@','') }}"
+         target="_blank" rel="noreferrer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1"/></svg></a>{% endif %}
+      <span class="lang">
+        <a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a>
+        <a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="crg-nav" id="crgnav">
+  <div class="in">
+    <a class="brand" href="{{ url_for('home') }}">{{ brand.name }}</a>
+    <nav class="menu">
+      <a href="{{ url_for('home') }}" class="{{ 'on' if active == 'home' }}">{{ 'Inicio' if es else 'Home' }}</a>
+
+      <span class="drop {{ 'on' if active == 'buy' }}">
+        <a href="{{ url_for('idx_search', kind='sale') }}">{{ 'Comprar' if es else 'Buy' }}<i></i></a>
+        <span class="sub">
+          <a href="{{ url_for('idx_search', kind='sale') }}">{{ 'Buscar en venta' if es else 'Search for sale' }}</a>
+          <a href="{{ url_for('idx_search', kind='sale') }}#zonas">{{ 'Por zona' if es else 'By area' }}</a>
+          <a href="{{ url_for('home') }}#mercado">{{ 'El mercado hoy' if es else 'The market today' }}</a>
+        </span>
+      </span>
+
+      <span class="drop {{ 'on' if active == 'rent' }}">
+        <a href="{{ url_for('idx_search', kind='lease') }}">{{ 'Rentar' if es else 'Rent' }}<i></i></a>
+        <span class="sub">
+          <a href="{{ url_for('idx_search', kind='lease') }}">{{ 'Buscar en renta' if es else 'Search for lease' }}</a>
+          <a href="{{ url_for('home') }}#hablemos">{{ 'Soy propietario' if es else "I'm an owner" }}</a>
+        </span>
+      </span>
+
+      <span class="drop {{ 'on' if active == 'sell' }}">
+        <a href="{{ url_for('home') }}#hablemos">{{ 'Vender' if es else 'Sell' }}<i></i></a>
+        <span class="sub">
+          <a href="{{ url_for('home') }}#hablemos">{{ '¿Cuánto vale mi casa?' if es else "What's my home worth?" }}</a>
+          <a href="{{ url_for('home') }}#mercado">{{ 'Precios de mi zona' if es else 'Prices in my area' }}</a>
+        </span>
+      </span>
+
+      <a href="{{ url_for('home') }}#servicios">{{ 'Nosotros' if es else 'About' }}</a>
+      <a href="{{ url_for('home') }}#hablemos">{{ 'Contacto' if es else 'Contact' }}</a>
+    </nav>
+    <a class="cta" href="{{ url_for('idx_search') }}">{{ 'Buscar propiedades' if es else 'Search homes' }}</a>
+    <button class="burger" id="crgburger" aria-label="Menú"><i></i><i></i><i></i></button>
+  </div>
+</div>
+{%- endmacro %}
+
+
+{% macro chrome_css() -%}
+<style>
+  .crg-top { background:#040C16; border-bottom:1px solid rgba(201,169,106,.16); font-size:12px; }
+  .crg-top .in, .crg-nav .in { max-width:1240px; margin:0 auto; padding:0 26px; display:flex;
+                               align-items:center; gap:18px; }
+  .crg-top .in { height:38px; justify-content:space-between; }
+  .crg-top .crg-who { display:flex; gap:18px; align-items:center; color:rgba(243,238,225,.62); flex-wrap:wrap; }
+  .crg-top .crg-who .nm { color:var(--champagne,#E2CB92); letter-spacing:.4px; }
+  .crg-top a { color:inherit; text-decoration:none; transition:.25s; }
+  .crg-top a:hover { color:var(--champagne,#E2CB92); }
+  .crg-top .crg-side { display:flex; align-items:center; gap:14px; }
+  .crg-top svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.5; display:block; }
+  .crg-top .lang { display:flex; gap:5px; }
+  .crg-top .lang a { padding:3px 8px; border:1px solid rgba(201,169,106,.22); border-radius:20px; font-size:10px; letter-spacing:1.4px; }
+  .crg-top .lang a.on { background:var(--champagne,#E2CB92); border-color:var(--champagne,#E2CB92); color:#07121F; }
+
+  .crg-nav { position:sticky; top:0; z-index:50; background:rgba(6,16,28,.93);
+             backdrop-filter:blur(12px); border-bottom:1px solid rgba(201,169,106,.18); }
+  .crg-nav .in { height:66px; }
+  .crg-nav .brand { font-family:var(--serif,'Cormorant Garamond',serif); font-size:15px; letter-spacing:4.5px;
+                    text-transform:uppercase; color:#F3EEE1; text-decoration:none; white-space:nowrap; }
+  .crg-nav .menu { display:flex; gap:4px; margin-left:auto; align-items:center; }
+  .crg-nav .menu > a, .crg-nav .drop > a { display:inline-flex; align-items:center; gap:6px;
+    padding:9px 13px; border-radius:30px; color:rgba(243,238,225,.78); text-decoration:none;
+    font-size:12.5px; letter-spacing:.3px; transition:.25s; white-space:nowrap; }
+  .crg-nav .menu > a:hover, .crg-nav .drop:hover > a, .crg-nav .menu > a.on, .crg-nav .drop.on > a {
+    color:#F3EEE1; background:rgba(226,203,146,.1); }
+  .crg-nav .drop { position:relative; }
+  .crg-nav .drop > a i { width:0; height:0; border:3.5px solid transparent;
+    border-top-color:currentColor; margin-top:3px; transition:transform .25s; }
+  .crg-nav .drop:hover > a i { transform:rotate(180deg); }
+  .crg-nav .sub { position:absolute; top:100%; left:6px; min-width:218px; padding:8px;
+    background:#0B1726; border:1px solid rgba(201,169,106,.2); border-radius:14px;
+    box-shadow:0 24px 50px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:2px;
+    opacity:0; visibility:hidden; transform:translateY(8px); transition:.25s; }
+  .crg-nav .drop:hover .sub { opacity:1; visibility:visible; transform:none; }
+  .crg-nav .sub a { padding:9px 12px; border-radius:9px; color:rgba(243,238,225,.76);
+    text-decoration:none; font-size:12.5px; transition:.2s; white-space:nowrap; }
+  .crg-nav .sub a:hover { background:rgba(226,203,146,.12); color:#F3EEE1; }
+  .crg-nav .cta { margin-left:14px; padding:10px 20px; border-radius:30px; font-size:11px;
+    letter-spacing:1.6px; text-transform:uppercase; color:#07121F; text-decoration:none;
+    background:linear-gradient(100deg,#E2CB92,#F2E3B8 50%,#B4902F); background-size:200% 100%;
+    transition:background-position .55s, transform .25s; white-space:nowrap; }
+  .crg-nav .cta:hover { background-position:100% 0; transform:translateY(-1px); }
+  .crg-nav .burger { display:none; background:none; border:0; cursor:pointer; padding:8px;
+    margin-left:auto; flex-direction:column; gap:4px; }
+  .crg-nav .burger i { display:block; width:22px; height:1.5px; background:#E2CB92; }
+  @media (max-width:1040px) {
+    .crg-nav .burger { display:flex; }
+    .crg-nav .cta { display:none; }
+    .crg-nav .menu { display:none; position:absolute; top:66px; left:0; right:0; flex-direction:column;
+      align-items:stretch; gap:0; padding:12px 18px 20px; background:#0B1726;
+      border-bottom:1px solid rgba(201,169,106,.2); }
+    .crg-nav .menu.open { display:flex; }
+    .crg-nav .drop { position:static; }
+    .crg-nav .sub { position:static; opacity:1; visibility:visible; transform:none; box-shadow:none;
+      background:none; border:0; padding:0 0 6px 14px; }
+    .crg-top .crg-who a:not(:first-child) { display:none; }
+  }
+</style>
+<script>
+  (function () {
+    var b = document.getElementById('crgburger');
+    if (b) b.addEventListener('click', function () {
+      document.querySelector('.crg-nav .menu').classList.toggle('open');
+    });
+  })();
+</script>
+{%- endmacro %}

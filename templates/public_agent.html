@@ -1,4 +1,5 @@
 <!doctype html>
+{% from '_macros.html' import chrome, chrome_css %}
 <html lang="en">
 {% set es = lang == 'es' %}
 {% set first = a.name.split(' ')[0] %}
@@ -141,18 +142,13 @@
   .lang a:hover { border-color:var(--champagne); }
   .lang a.on { color:#07121F; background:var(--champagne); border-color:var(--champagne); }
 </style>
+{{ chrome_css() }}
 </head>
 <body>
+{{ chrome(brand, es, url_for, "") }}
 <div class="progress" id="bar"></div>
 
-<div class="top">
-  <div class="b">{{ brand.name }}</div>
-  <div style="display:flex;gap:9px">
-    <a class="l" href="{{ url_for('idx_search', slug=a.slug) }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
-    <span class="lang"><a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a><a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a></span>
-        <a class="l" href="{{ card_url }}" target="_blank">{{ 'Mi tarjeta' if es else 'My card' }}</a>
-  </div>
-</div>
+
 
 <header class="hero">
   <div class="aurora"></div>

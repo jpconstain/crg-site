@@ -1,4 +1,5 @@
 <!doctype html>
+{% from '_macros.html' import chrome, chrome_css %}
 <html lang="{{ lang }}">
 {% set es = lang == 'es' %}
 <head>
@@ -56,14 +57,11 @@
   .lang a:hover { border-color:var(--champagne); }
   .lang a.on { color:#07121F; background:var(--champagne); border-color:var(--champagne); }
 </style>
+{{ chrome_css() }}
 </head>
 <body>
-<div class="top">
-  <a class="b" href="{{ url_for('home') }}">{{ brand.name }}</a>
-  <span class="lang"><a href="{{ url_for('set_lang', code='es') }}" class="{{ 'on' if es }}">ES</a><a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if not es }}">EN</a></span>
-        <a class="l" href="{{ url_for('idx_search', slug=a.slug) if a and not a.is_broker else url_for('idx_search') }}">
-    {{ 'Volver a la búsqueda' if es else 'Back to search' }}</a>
-</div>
+{{ chrome(brand, es, url_for, "") }}
+
 
 <div class="wrap">
   {% if shots %}

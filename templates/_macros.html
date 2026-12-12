@@ -98,7 +98,10 @@
 
 <div class="crg-nav" id="crgnav">
   <div class="in">
-    <a class="brand" href="{{ url_for('home') }}">{{ brand.name }}</a>
+    <a class="brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='crg-mark.png') }}" alt="" class="mark">
+      <span>{{ brand.name }}</span>
+    </a>
     <nav class="menu">
       <a href="{{ url_for('home') }}" class="{{ 'on' if active == 'home' }}">{{ 'Inicio' if es else 'Home' }}</a>
 
@@ -156,8 +159,11 @@
   .crg-nav { position:sticky; top:0; z-index:50; background:rgba(6,16,28,.93);
              backdrop-filter:blur(12px); border-bottom:1px solid rgba(201,169,106,.18); }
   .crg-nav .in { height:66px; }
-  .crg-nav .brand { font-family:var(--serif,'Cormorant Garamond',serif); font-size:15px; letter-spacing:4.5px;
-                    text-transform:uppercase; color:#F3EEE1; text-decoration:none; white-space:nowrap; }
+  .crg-nav .brand { display:flex; align-items:center; gap:13px; font-family:var(--serif,'Cormorant Garamond',serif);
+                    font-size:15px; letter-spacing:4.5px; text-transform:uppercase; color:#F3EEE1;
+                    text-decoration:none; white-space:nowrap; }
+  .crg-nav .brand .mark { height:34px; width:auto; display:block; }
+  @media (max-width:520px) { .crg-nav .brand span { display:none; } .crg-nav .brand .mark { height:30px; } }
   .crg-nav .menu { display:flex; gap:4px; margin-left:auto; align-items:center; }
   .crg-nav .menu > a, .crg-nav .drop > a { display:inline-flex; align-items:center; gap:6px;
     padding:9px 13px; border-radius:30px; color:rgba(243,238,225,.78); text-decoration:none;

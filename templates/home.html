@@ -4,6 +4,7 @@
 {% import '_macros.html' as art %}
 {% set es = lang == 'es' %}
 <head>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ brand.name }}{% if brand.tagline %} · {{ brand.tagline }}{% endif %}</title>

@@ -340,17 +340,19 @@
     cards.forEach(function (c) { c.classList.add('in'); });
   }, 3000);
 
-  // the number of listings counts up instead of just appearing
-  var cnt = document.querySelector('.count');
-  if (cnt) {
+  // Every listing count on the page counts up instead of just appearing.
+  // There is more than one (the headline and the one under the search box),
+  // so this must be querySelectorAll -- querySelector left the second stuck on "0".
+  Array.prototype.forEach.call(document.querySelectorAll('.count'), function (cnt) {
     var target = parseInt(cnt.dataset.n || '0', 10), t0 = null;
+    if (!target) { cnt.textContent = '0'; return; }
     requestAnimationFrame(function step(ts) {
       if (!t0) t0 = ts;
       var p = Math.min((ts - t0) / 1100, 1), e = 1 - Math.pow(1 - p, 3);
       cnt.textContent = Math.round(target * e).toLocaleString();
       if (p < 1) requestAnimationFrame(step);
     });
-  }
+  });
 </script>
 </body>
 </html>

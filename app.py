@@ -252,7 +252,9 @@ def idx_listing(mls_no, slug=None):
     if slug and not a:
         abort(404)
     if not a:
-        a = store.q('SELECT * FROM agents WHERE is_broker=1 ORDER BY id', one=True)
+        # agents is keyed by slug -- there is no id column, and ordering by one
+        # made every listing opened straight from the search a 500.
+        a = store.q('SELECT * FROM agents ORDER BY is_broker DESC, position, name', one=True)
     listing = idx.one(mls_no)
     if not listing:
         abort(404)

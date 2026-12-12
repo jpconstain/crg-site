@@ -1,102 +1,33 @@
 {
- "office": {
-  "name": "Constain Realty Group",
-  "tagline": "Real Estate · Miami, Florida",
-  "broker": "Juan Pablo Constain",
-  "dre": "BK3476600",
-  "address": "10850 NW 21st Street STE 210, Miami, FL 33172",
-  "phone": "(305) 903-4791",
-  "email": "thebroker@constainrealty.com",
-  "website": "constainrealty.com",
-  "ein": ""
- },
- "agents": [
-  {
-   "slug": "juan-pablo-constain",
-   "name": "Juan Pablo Constain",
-   "title": "Broker",
-   "email": "thebroker@constainrealty.com",
-   "phone": "(305) 903-4791",
-   "whatsapp": "",
-   "license_no": "BK3476600",
-   "photo": "",
-   "bio": "",
-   "areas": "Downtown Miami, Brickell, Edgewater, Miami Beach, Doral, Coral Gables, Aventura, Sunny Isles",
-   "instagram": "jpconstainrealtor",
-   "is_broker": 1,
-   "position": 0
+  "office": {
+    "name": "Constain Realty Group",
+    "tagline": "Real Estate · Miami, Florida",
+    "broker": "Juan Pablo Constain",
+    "dre": "BK3476600",
+    "address": "10850 NW 21st Street STE 210, Miami, FL 33172",
+    "phone": "(305) 903-4791",
+    "email": "thebroker@constainrealty.com",
+    "website": "constainrealty.com",
+    "ein": ""
   },
-  {
-   "slug": "test-andres-pena",
-   "name": "TEST Andres Peña",
-   "title": "",
-   "email": "andres@test.local",
-   "phone": "(786) 555-0188",
-   "whatsapp": "",
-   "license_no": "SL #3598220",
-   "photo": "",
-   "bio": "",
-   "areas": "",
-   "instagram": "",
-   "is_broker": 0,
-   "position": 0
-  },
-  {
-   "slug": "test-nora-jimenez",
-   "name": "TEST Nora Jimenez",
-   "title": "",
-   "email": "nora@test.local",
-   "phone": "(305) 555-0141",
-   "whatsapp": "",
-   "license_no": "SL #3521104",
-   "photo": "",
-   "bio": "",
-   "areas": "",
-   "instagram": "",
-   "is_broker": 0,
-   "position": 0
-  }
- ],
- "listings": [
-  {
-   "id": 2,
-   "agent_slug": "juan-pablo-constain",
-   "category": "sale",
-   "status": "Active",
-   "title": "Vintage ",
-   "address": "7056 NW 116th CT",
-   "city": "Doral",
-   "price": 1560000.0,
-   "beds": 5.0,
-   "baths": 5.0,
-   "sqft": 8700.0,
-   "description": "",
-   "photo": ""
-  }
- ],
- "pages": [
-  {
-   "slug": "prueba",
-   "kind": "valuation",
-   "title": "Página de prueba",
-   "agent_slug": "juan-pablo-constain",
-   "headline": "¿Cuánto vale su casa hoy?",
-   "subhead": "Un número real, de un broker de Miami — no un estimado de internet",
-   "body": "Le preparo un análisis con las ventas comparables de su área y se lo explico en persona o por teléfono. Sin compromiso.",
-   "photo": "",
-   "photos": "",
-   "address": "",
-   "city": "Miami",
-   "price": null,
-   "beds": null,
-   "baths": null,
-   "sqft": null,
-   "cta": "Quiero saber el valor",
-   "ask_timeframe": 1,
-   "ask_agent": 1,
-   "ask_message": 1,
-   "concierge": 1
-  }
- ],
- "open_houses": []
+  "agents": [
+    {
+      "slug": "juan-pablo-constain",
+      "name": "Juan Pablo Constain",
+      "title": "Broker",
+      "email": "thebroker@constainrealty.com",
+      "phone": "(305) 903-4791",
+      "whatsapp": "",
+      "license_no": "BK3476600",
+      "photo": "",
+      "bio": "",
+      "areas": "Downtown Miami, Brickell, Edgewater, Miami Beach, Doral, Coral Gables, Aventura, Sunny Isles",
+      "instagram": "jpconstainrealtor",
+      "is_broker": 1,
+      "position": 0
+    }
+  ],
+  "listings": [],
+  "pages": [],
+  "open_houses": []
 }

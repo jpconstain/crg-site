@@ -288,6 +288,8 @@
       </div>
       {% else %}
       <form class="ask" method="post" id="form">
+      {# Nobody sees this box. A robot fills in every box it finds, and that gives it away. #}
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="company_url" tabindex="-1" autocomplete="off"></div>
         <h2>{{ p.cta or 'Ask about this' }}</h2>
         <div class="hint">Leave your details and {{ (p.agent_name or brand.broker).split(' ')[0] }} answers you directly.</div>
         <input type="hidden" name="asked" id="asked">

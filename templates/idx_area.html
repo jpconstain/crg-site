@@ -18,9 +18,9 @@
 {{ chrome(brand, es, url_for, '') }}
 
 <div class="band">
-  <video class="vid" autoplay muted loop playsinline preload="auto"
+  <video class="vid" id="vid" muted loop playsinline preload="none"
+         data-src="{{ url_for('static', filename='hero-miami-lite.mp4') }}"
          poster="{{ url_for('static', filename='hero-miami.jpg') }}">
-    <source src="{{ url_for('static', filename='hero-miami.mp4') }}" type="video/mp4">
   </video>
   <div class="aurora"></div>
   <div class="veil"></div>
@@ -34,13 +34,14 @@
 
     {% if a %}
     <div class="who">
-      {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">{% else %}<div class="ph"></div>{% endif %}
+      {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">{% elif a.is_broker %}<img src="{{ url_for('static', filename='broker-jpc.webp') }}" alt="{{ a.name }}">{% else %}<div class="ph"></div>{% endif %}
       <div class="n">
         <div class="nm">{{ a.name }}</div>
         <div class="tt">{{ a.title or 'Realtor®' }} · {{ brand.name }}</div>
         <div class="li">{% if a.license_no %}{{ 'Licencia' if es else 'Licence' }} {{ a.license_no }}{% endif %}</div>
       </div>
       <div class="cta">
+        <a class="pill" href="{{ url_for('agent_vcard', slug=a.slug) }}">{{ 'Guardar contacto' if es else 'Save contact' }}</a>
         {% if a.whatsapp %}<a class="pill" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>{% endif %}
         <a class="pill" href="{{ url_for('agent_page', slug=a.slug) }}#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
       </div>
@@ -106,13 +107,16 @@
 </div>
 
 <style>
+  /* The shared style hides each card until a script reveals it. Here the homes are the page:
+     they are simply there. */
+  .card { opacity:1; transform:none; }
   .otras { margin-top:52px; padding-top:30px; border-top:1px solid var(--line); }
   .otras h2 { font-family:var(--serif); font-weight:300; font-size:26px; margin:0 0 14px; }
   .otras .chips { display:flex; flex-wrap:wrap; gap:9px; }
   .otras .chips a { padding:10px 18px; border:1px solid var(--line); border-radius:30px;
     color:var(--champagne); text-decoration:none; font-size:12.5px; transition:.25s; }
   .otras .chips a:hover { border-color:var(--champagne); transform:translateY(-2px); }
-  form.f .tabs { display:flex; gap:8px; align-items:center; }
+  form.f .tabs { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 
   /* The same film the front page opens with, behind the search. The aurora stays
      underneath it: on a phone that refuses to autoplay, the band is still alive. */
@@ -121,7 +125,7 @@
   /* The skyline is the background itself, so the band is never an empty navy
      rectangle: before the film loads, if it fails, or if the visitor asked for
      less movement. The video simply plays on top of it. */
-  .band { position:relative; isolation:isolate; min-height:74svh; display:flex;
+  .band { position:relative; isolation:isolate; min-height:46svh; display:flex;
           align-items:flex-end; overflow:hidden;
           background:#06101C url("{{ url_for('static', filename='hero-miami.jpg') }}")
                      center/cover no-repeat; }
@@ -133,11 +137,15 @@
   .band .inner { position:relative; z-index:2; width:100%; padding-bottom:38px; }
   .band h1 { text-shadow:0 2px 30px rgba(0,0,0,.55); }
   .band .lede { text-shadow:0 1px 16px rgba(0,0,0,.6); }
-  @media (max-width:760px) { .band { min-height:62svh; } }
+  @media (max-width:760px) { .band { min-height:44svh; } }
   /* Reduced motion means no moving picture — not a blank wall. The still stays. */
   @media (prefers-reduced-motion:reduce) { .band .vid { display:none; } }
 </style>
 <script>
+  addEventListener('load', function () {
+    var v = document.getElementById('vid');
+    if (v && !matchMedia('(prefers-reduced-motion:reduce)').matches) { v.src = v.dataset.src; v.play().catch(function () {}); }
+  });
   document.querySelectorAll('.count,.count2').forEach(function (el) {
     var target = parseInt(el.dataset.n || '0', 10), t0 = null;
     requestAnimationFrame(function step(ts) {

@@ -117,6 +117,8 @@
       </div>
       {% endif %}
       <form method="post" action="{{ url_for('idx_ask', mls_no=l.mls_no) }}">
+      {# Nobody sees this box. A robot fills in every box it finds, and that gives it away. #}
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="company_url" tabindex="-1" autocomplete="off"></div>
         <input type="hidden" name="agent" value="{{ a.slug if a else '' }}">
         <label>{{ 'Nombre' if es else 'Name' }}</label><input name="name" required>
         <label>{{ 'Correo' if es else 'Email' }}</label><input name="email" type="email">

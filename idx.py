@@ -5,11 +5,14 @@ This is an IDX feed, so the licence rules travel with every record and are enfor
 not in a document: only Active listings that participate in IDX are shown, the listing
 office is always named, and an address the MLS asks us to withhold is never printed.
 
-Nothing is stored. Every search goes to the MLS and the answer is thrown away.
+Nothing is written down. An answer is kept in memory for ten minutes, so the same page does
+not ask the MLS the same question for every visitor, and then it is thrown away.
 """
 import json
 import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -36,7 +39,29 @@ def _quote(v):
     return "'" + str(v).replace("'", "''") + "'"
 
 
+CACHE_SECONDS = 600
+_cache, _lock = {}, threading.Lock()
+
+
 def _get(params, select=SELECT):
+    """One question to the MLS. The same question within ten minutes gets the same answer."""
+    key = (select, tuple(sorted((k, str(v)) for k, v in params.items())))
+    now = time.time()
+    with _lock:
+        hit = _cache.get(key)
+        if hit and now - hit[0] < CACHE_SECONDS:
+            return hit[1]
+    data = _fetch(params, select)
+    with _lock:
+        for k in [k for k, v in _cache.items() if now - v[0] >= CACHE_SECONDS]:
+            del _cache[k]
+        if len(_cache) >= 300:
+            _cache.clear()
+        _cache[key] = (now, data)
+    return data
+
+
+def _fetch(params, select):
     url = BASE.rstrip('/') + '/Property?' + urllib.parse.urlencode(dict(params, **{'$select': select}))
     req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + TOKEN,
                                                'Accept': 'application/json'})
@@ -197,6 +222,18 @@ def photos(listing, limit=20):
     return []
 
 
+# What the office calls a luxury home. Change the number here and every page follows.
+LUXURY_MIN = 2000000
+LUXURY_TYPE = 'Single Family Residence'
+
+
+def luxury(limit=6):
+    """Luxury houses for sale in Miami-Dade right now: Active and cleared for IDX display."""
+    return _shelf(["StandardStatus eq 'Active'", 'PhotosCount gt 9',
+                   "CountyOrParish eq 'Miami-Dade County'", "PropertyType eq 'Residential'",
+                   f'PropertySubType eq {_quote(LUXURY_TYPE)}', f'ListPrice ge {LUXURY_MIN}'], limit)
+
+
 def featured(limit=6, kind=''):
     """What has just come on the market. For the front page, so it is never empty.
 
@@ -215,6 +252,12 @@ def featured(limit=6, kind=''):
         parts.append("PropertyType eq 'Residential'")
     else:
         parts.append("(PropertyType eq 'Residential' or PropertyType eq 'Residential Lease')")
+    return _shelf(parts, limit)
+
+
+def _shelf(parts, limit):
+    if not configured():
+        return []
     try:
         data = _get({'$top': limit * 2, '$filter': ' and '.join(parts),
                      '$orderby': 'ModificationTimestamp desc'}, select=SELECT + ',Media')
@@ -263,11 +306,8 @@ def area_counts(slug_city):
                f"and (contains(City,{_quote(slug_city)}) "
                f"or contains(SubdivisionName,{_quote(slug_city)}))")
         try:
-            headers = {'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/json'}
-            url = BASE.rstrip('/') + '/Property?' + urllib.parse.urlencode(
-                {'$filter': flt, '$count': 'true', '$top': 1, '$select': 'ListingId'})
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as r:
-                out[kind] = json.loads(r.read().decode()).get('@odata.count')
+            out[kind] = _get({'$filter': flt, '$count': 'true', '$top': 1},
+                             select='ListingId').get('@odata.count')
         except Exception:
             out[kind] = None
     return out

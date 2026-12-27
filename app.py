@@ -17,9 +17,11 @@ The office always starts the conversation, so this site never needs to reach int
 import json
 import base64
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from itertools import zip_longest
 
-from flask import (Flask, abort, redirect, render_template, request, send_file, url_for)
+from flask import (Flask, Response, abort, redirect, render_template, request, send_file, url_for)
 
 import cards
 import charts
@@ -28,6 +30,10 @@ import store
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 64 * 1024 * 1024
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 7 * 86400      # the film and the logo, kept by the visitor
+
+# The MLS is asked several things for one page; asking them together costs one wait, not four.
+mls_pool = ThreadPoolExecutor(max_workers=8)
 
 SYNC_KEY = os.environ.get('SYNC_KEY', '')
 SITE_LANG = (os.environ.get('SITE_LANG') or 'es').lower()
@@ -131,6 +137,15 @@ def set_lang(code):
     return r
 
 
+def quiet(future):
+    """A shelf the MLS did not fill is left out; the page still opens."""
+    try:
+        return future.result() or []
+    except Exception as e:
+        app.logger.warning('MLS shelf failed: %s', e)
+        return []
+
+
 @app.route('/', methods=['GET', 'POST'])
 def home():
     a = agent_by_host()
@@ -153,10 +168,14 @@ def home():
                 places.append(p)
     # What is on the market right now, so the front page is never a near-empty shelf.
     # Ours first, the market after — and the market's listings always name their office.
-    try:
-        fresh = idx.featured(6)
-    except Exception:
-        fresh = []
+    # Homes for sale and for lease in turn, so the shelf is never all rentals.
+    asked = [mls_pool.submit(idx.luxury, 6), mls_pool.submit(idx.featured, 3, 'sale'),
+             mls_pool.submit(idx.featured, 3, 'lease')]
+    lujo, sale, lease = [quiet(f) for f in asked]
+    shown = {l['mls_no'] for l in lujo}
+    sale = [l for l in sale if l['mls_no'] not in shown]
+    fresh = [l for pair in zip_longest(sale, lease) for l in pair if l]
+    broker = store.q('SELECT * FROM agents WHERE is_broker=1 ORDER BY position, name', one=True)
     # Our own homes borrow their photograph from the MLS when nobody uploaded one, so a
     # real listing never shows the drawn placeholder next to other brokerages' pictures.
     listings = [dict(l) for l in listings]
@@ -165,7 +184,8 @@ def home():
             shots = idx.photos(l['mls_no'], limit=1)
             l['mls_photo'] = shots[0] if shots else ''
     return render_template('home.html', agents=agents, listings=listings, places=places,
-                           areas=idx.AREAS,
+                           areas=idx.AREAS, lujo=lujo, luxury_min=idx.LUXURY_MIN,
+                           luxury_type=idx.LUXURY_TYPE, me=broker,
                            market=market_for_home(), timeframes=timeframes(), fresh=fresh,
                            thanks=request.args.get('thanks'),
                            closed=store.office('closed_year'), volume=store.office('volume_year'))
@@ -231,6 +251,7 @@ def area_page(slug, agent=None):
     _, name, city = area
     kind = request.args.get('kind') or ''
     rows, total, problem = [], None, None
+    counting = mls_pool.submit(idx.area_counts, city)
     try:
         rows, total = idx.search({'place': city, 'kind': kind}, max(1, int(request.args.get('page') or 1)))
     except Exception:
@@ -240,7 +261,7 @@ def area_page(slug, agent=None):
     page = max(1, int(request.args.get('page') or 1))
     return render_template('idx_area.html', area=area, name=name, city=city, a=a,
                            rows=rows, total=total, problem=problem, kind=kind, page=page,
-                           counts=idx.area_counts(city), areas=idx.AREAS,
+                           counts=counting.result(), areas=idx.AREAS,
                            pages=((total + idx.PAGE - 1) // idx.PAGE) if total else 0)
 
 
@@ -288,6 +309,8 @@ def agent_page(slug):
                            listings=store.q('SELECT * FROM listings WHERE agent_slug=? ORDER BY price DESC', (slug,)),
                            pages=store.q('SELECT slug, title, headline, kind FROM pages WHERE agent_slug=? LIMIT 4', (slug,)),
                            timeframes=timeframes(), thanks=request.args.get('thanks'),
+                           lujo=quiet(mls_pool.submit(idx.luxury, 6)), luxury_min=idx.LUXURY_MIN,
+                           luxury_type=idx.LUXURY_TYPE,
                            card_url=url_for('agent_card_public', slug=slug))
 
 
@@ -296,6 +319,73 @@ def agent_card_public(slug):
     a = dict(get_agent(slug))
     a.setdefault('is_broker', 0)
     return cards.render(a, store.brand(), photo_data_uri(a.get('photo')))
+
+
+def absolute(endpoint, **values):
+    """A full address for a QR or a saved contact. Render hands us http behind its own https."""
+    local = (request.host or '').split(':')[0] in ('localhost', '127.0.0.1')
+    return url_for(endpoint, _external=True, _scheme='http' if local else 'https', **values)
+
+
+app.jinja_env.globals['absolute'] = absolute
+
+
+@app.route('/p/a/<slug>/contacto.vcf')
+def agent_vcard(slug):
+    """Save contact: the phone opens this as a new contact, with the face already in it."""
+    a, b = get_agent(slug), store.brand()
+
+    def esc(v):
+        return (str(v or '').replace('\\', '\\\\').replace(',', '\\,')
+                .replace(';', '\\;').replace('\n', ' '))
+
+    first, _, last = (a['name'] or '').rpartition(' ')
+    digits = ''.join(ch for ch in (a['phone'] or '') if ch.isdigit())[-10:]
+    lines = ['BEGIN:VCARD', 'VERSION:3.0', f'N:{esc(last)};{esc(first)};;;', f"FN:{esc(a['name'])}",
+             f"ORG:{esc(b.get('name'))}", f"TITLE:{esc('Broker' if a['is_broker'] else (a['title'] or 'Realtor®'))}"]
+    if digits:
+        lines.append(f'TEL;TYPE=CELL,VOICE:+1{digits}')
+    if a['email']:
+        lines.append(f"EMAIL;TYPE=WORK:{a['email']}")
+    lines.append('URL:' + absolute('agent_page', slug=slug))
+    if b.get('address'):
+        lines.append(f"ADR;TYPE=WORK:;;{esc(b['address'])};;;;")
+    if a['license_no']:
+        lines.append(f"NOTE:Florida Real Estate License {esc(a['license_no'])}")
+    path = os.path.join(store.PHOTO_DIR, a['photo']) if a['photo'] else (
+        os.path.join(app.static_folder, 'broker-jpc.jpg') if a['is_broker'] else '')
+    if path.lower().endswith(('.jpg', '.jpeg')) and os.path.exists(path):
+        with open(path, 'rb') as fh:
+            lines.append('PHOTO;ENCODING=b;TYPE=JPEG:' + base64.b64encode(fh.read()).decode())
+    out = []
+    for line in lines:                       # long lines are folded, as the format asks
+        out.append(line[:74])
+        out += [' ' + line[i:i + 73] for i in range(74, len(line), 73)]
+    return Response('\r\n'.join(out + ['END:VCARD', '']), content_type='text/vcard; charset=utf-8',
+                    headers={'Content-Disposition': f'inline; filename="{a["slug"]}.vcf"'})
+
+
+# ── The addresses printed on the cards ───────────────────────────────────────
+
+@app.route('/property-search')
+@app.route('/property-search/')
+def old_search():
+    """The address on the broker's card, from the site that was here before this one."""
+    return redirect(url_for('idx_search', **request.args.to_dict()))
+
+
+@app.route('/<name>')
+def short_address(name):
+    """constainrealty.com/nora-rondinel is what the QR on each card carries; /nora works too,
+    as long as she is the only Nora."""
+    name = name.lower()
+    a = store.q('SELECT slug FROM agents WHERE slug=?', (name,), one=True)
+    if not a and name.replace('-', '').isalnum():
+        rows = store.q('SELECT slug FROM agents WHERE slug LIKE ?', (name + '-%',))
+        a = rows[0] if len(rows) == 1 else None
+    if not a:
+        abort(404)
+    return redirect(url_for('agent_page', slug=a['slug']))
 
 
 def photo_data_uri(name):
@@ -374,6 +464,9 @@ def open_house_signin(token):
 def take_lead(kind, source, agent_slug=None):
     f = request.form
     if not (f.get('name') or '').strip():
+        return
+    # The hidden box filled in means a robot. So does a form with no way to answer it.
+    if f.get('company_url') or not ((f.get('phone') or '').strip() or (f.get('email') or '').strip()):
         return
     store.add_lead(kind=kind, source=source, agent_slug=agent_slug,
                    name=f.get('name', '')[:120], email=f.get('email', '')[:160],

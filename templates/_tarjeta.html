@@ -1,0 +1,55 @@
+{# Whose site it is, with their face and a button that saves the contact. `me` is the broker on the
+   front page and the realtor on their own page. The full card is one tap away. #}
+{% set me = me or a %}
+{% if me %}
+{% set tel = me.phone|replace('(','')|replace(')','')|replace('-','')|replace(' ','')|replace('+1','') if me.phone else '' %}
+<style>
+  #tarjeta { scroll-margin-top:90px; }
+  .tj { display:flex; align-items:center; gap:30px; margin:56px 0 0; padding:28px 32px; border:1px solid var(--line);
+        border-radius:20px; background:rgba(243,238,225,.04); }
+  .tj img { width:148px; height:148px; border-radius:50%; object-fit:cover; flex:0 0 auto; box-shadow:0 0 0 1px var(--gold); }
+  .tj .ini { width:148px; height:148px; border-radius:50%; flex:0 0 auto; display:grid; place-items:center;
+             font:300 52px var(--serif); color:#07121F; background:var(--champagne); }
+  .tj .x { flex:1; min-width:0; }
+  .tj .nm { font-family:var(--serif); font-weight:300; font-size:clamp(30px,4vw,44px); line-height:1.05; }
+  .tj .rl { color:var(--champagne); font-size:14px; margin-top:6px; }
+  .tj .ct { color:var(--muted); font-size:14px; margin-top:8px; overflow-wrap:anywhere; }
+  .tj .bt { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .tj .bt a { text-decoration:none; padding:12px 22px; border-radius:30px; border:1px solid var(--line); font-size:13px; color:var(--cream); transition:.25s; }
+  .tj .bt a:hover { border-color:var(--champagne); }
+  .tj .bt a.on { background:var(--champagne); border-color:var(--champagne); color:#07121F; font-weight:500; }
+  .tj .qr { flex:0 0 auto; text-align:center; font-size:12px; color:var(--muted); }
+  .tj #tjqr { background:#fff; padding:10px; border-radius:12px; margin-bottom:8px; min-width:144px; min-height:144px; }
+  @media (max-width:860px) { .tj .qr { display:none; } }
+  @media (max-width:640px) { .tj { flex-direction:column; text-align:center; padding:26px 20px; } .tj .bt { justify-content:center; } }
+</style>
+<div class="wrap" id="tarjeta">
+  <div class="tj">
+    {% if me.photo or me.is_broker %}<img src="{{ url_for('public_image', name=me.photo) if me.photo else url_for('static', filename='broker-jpc.webp') }}" alt="{{ me.name }}">
+    {% else %}<div class="ini">{{ me.name.split()|map('first')|join|upper }}</div>{% endif %}
+    <div class="x">
+      <div class="nm">{{ me.name }}</div>
+      <div class="rl">{% if me.is_broker %}{{ 'Broker y fundador' if es else 'Broker & Founder' }}{% else %}{{ me.title or 'Realtor®' }}{% endif %}, {{ brand.name }}{% if me.license_no %} · {{ me.license_no }}{% endif %}</div>
+      <div class="ct">{{ [me.phone, me.email]|select|join(' · ') }}</div>
+      <div class="bt">
+        <a class="on" href="{{ url_for('agent_vcard', slug=me.slug) }}">{{ 'Guardar mi contacto' if es else 'Save my contact' }}</a>
+        {% if tel %}<a href="https://wa.me/{{ me.whatsapp or ('1' ~ tel) }}" target="_blank" rel="noreferrer">WhatsApp</a>
+        <a href="tel:+1{{ tel }}">{{ 'Llamar' if es else 'Call' }}</a>{% endif %}
+        {% if not me.is_broker %}<a href="{{ url_for('idx_search', slug=me.slug) }}">{{ 'Buscar propiedades' if es else 'Search homes' }}</a>{% endif %}
+        <a href="{{ url_for('agent_card_public', slug=me.slug) }}">{{ 'Ver mi tarjeta' if es else 'See my card' }}</a>
+      </div>
+    </div>
+    <div class="qr" id="tjbox" hidden><div id="tjqr"></div><span>{{ 'Escanéelo para guardarme' if es else 'Scan to save me' }}</span></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+  addEventListener('load', function () {
+    if (!window.QRCode) return;
+    document.getElementById('tjbox').hidden = false;
+    new QRCode(document.getElementById('tjqr'), { width:124, height:124,
+      text: {{ absolute('agent_vcard', slug=me.slug)|tojson }},
+      correctLevel: QRCode.CorrectLevel.M });
+  });
+</script>
+{% endif %}

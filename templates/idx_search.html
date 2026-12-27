@@ -191,9 +191,9 @@
 <div class="progress" id="prog"></div>
 
 <div class="band">
-  <video class="vid" autoplay muted loop playsinline preload="auto"
+  <video class="vid" autoplay muted loop playsinline preload="none"
          poster="{{ url_for('static', filename='hero-miami.jpg') }}">
-    <source src="{{ url_for('static', filename='hero-miami.mp4') }}" type="video/mp4">
+    <source src="{{ url_for('static', filename='hero-miami-lite.mp4') }}" type="video/mp4">
   </video>
   <div class="aurora"></div>
   <div class="veil"></div>
@@ -208,13 +208,14 @@
 
     {% if a %}
     <div class="who">
-      {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">{% else %}<div class="ph"></div>{% endif %}
+      {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">{% elif a.is_broker %}<img src="{{ url_for('static', filename='broker-jpc.webp') }}" alt="{{ a.name }}">{% else %}<div class="ph"></div>{% endif %}
       <div class="n">
         <div class="nm">{{ a.name }}</div>
         <div class="tt">{{ a.title or 'Realtor®' }} · {{ brand.name }}</div>
         <div class="li">{% if a.license_no %}{{ 'Licencia' if es else 'Licence' }} {{ a.license_no }}{% endif %}</div>
       </div>
       <div class="cta">
+        <a class="pill" href="{{ url_for('agent_vcard', slug=a.slug) }}">{{ 'Guardar contacto' if es else 'Save contact' }}</a>
         {% if a.whatsapp %}<a class="pill" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>
         {% elif a.phone %}<a class="pill" href="tel:{{ a.phone }}">{{ a.phone }}</a>{% endif %}
         <a class="pill" href="{{ url_for('agent_page', slug=a.slug) }}#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>

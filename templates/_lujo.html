@@ -1,0 +1,50 @@
+{# Luxury houses for sale, live from the MLS. On an agent's page every link carries the agent,
+   so whoever asks about a house is that agent's lead. #}
+{% if lujo %}
+<style>
+  #lujo { scroll-margin-top:60px; }
+  .lx { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:980px) { .lx { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:640px) { .lx { grid-template-columns:1fr; } }
+  .lx a { display:block; color:inherit; text-decoration:none; border:1px solid var(--line); border-radius:16px;
+          overflow:hidden; background:rgba(243,238,225,.03); transition:transform .4s, border-color .4s; }
+  .lx a:hover { transform:translateY(-6px); border-color:rgba(226,203,146,.5); }
+  .lx img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#0a1422; }
+  .lx .t { padding:16px 18px 18px; }
+  .lx .p { font-family:var(--serif); font-size:31px; line-height:1; color:var(--champagne); }
+  .lx .d { font-size:14px; margin:8px 0 3px; }
+  .lx .m { font-size:12.5px; color:var(--muted); }
+  .lx .o { margin-top:12px; padding-top:11px; border-top:1px solid var(--line); font-size:10px;
+           letter-spacing:.5px; text-transform:uppercase; color:var(--muted); }
+  .lxh { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:32px; }
+  .lxh p, .lxn { color:var(--muted); font-size:13.5px; margin:8px 0 0; }
+  .lxn { font-size:11px; margin-top:22px; max-width:860px; }
+  .lxh .all { border:1px solid var(--line); border-radius:30px; padding:12px 22px; font-size:11px; letter-spacing:2px;
+              text-transform:uppercase; color:var(--champagne); text-decoration:none; white-space:nowrap; }
+  .lxh .all:hover { border-color:var(--champagne); }
+</style>
+{% set quien = a.slug if a else none %}
+<div class="wrap" id="lujo">
+  <div class="sec band-lujo" style="padding:76px 0">
+    <div class="lxh">
+      <div><h2>{{ 'Casas de lujo en venta' if es else 'Luxury homes for sale' }}</h2>
+        <p>{{ 'Miami-Dade, desde' if es else 'Miami-Dade, from' }} ${{ '{:,.0f}'.format(luxury_min) }}. {{ 'Activas en el MLS.' if es else 'Active in the MLS.' }}</p></div>
+      <a class="all" href="{{ url_for('idx_search', slug=quien, kind='sale', min_price=luxury_min, subtype=luxury_type) }}">{{ 'Ver todas' if es else 'See all' }}</a>
+    </div>
+    <div class="lx">
+      {% for l in lujo %}
+      <a href="{{ url_for('idx_listing', mls_no=l.mls_no, slug=quien) }}">
+        <img src="{{ l.cover }}" alt="{{ l.address or l.area }}" loading="lazy">
+        <div class="t">
+          <div class="p">${{ '{:,.0f}'.format(l.price) }}</div>
+          <div class="d">{{ l.address or (l.area ~ (' · dirección reservada' if es else ' · address withheld')) }}</div>
+          <div class="m">{{ l.beds or '—' }} {{ 'hab' if es else 'bd' }} · {{ l.baths or '—' }} {{ 'baños' if es else 'ba' }}{% if l.sqft %} · {{ '{:,.0f}'.format(l.sqft) }} sq ft{% endif %}</div>
+          <div class="o">MLS {{ l.mls_no }}{% if l.office %} · {{ l.office }}{% endif %}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="lxn">{{ 'Los listados de otras oficinas se muestran con la oficina que los tiene. Información del MLS de la Miami Association of REALTORS®, considerada confiable pero no garantizada.' if es else 'Listings held by other brokerages are shown with the office that holds them. Information from the Miami Association of REALTORS® MLS, deemed reliable but not guaranteed.' }}</p>
+  </div>
+</div>
+{% endif %}

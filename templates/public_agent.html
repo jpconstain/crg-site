@@ -163,6 +163,7 @@
     {% endif %}
     <div class="acts">
       <a class="gold" href="{{ url_for('idx_search', slug=a.slug) }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
+      <a class="ghost" href="{{ url_for('agent_vcard', slug=a.slug) }}">{{ 'Guardar contacto' if es else 'Save contact' }}</a>
       <a class="ghost" href="#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
       {% if a.whatsapp %}<a class="ghost" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>
       {% elif a.phone %}<a class="ghost" href="tel:{{ a.phone }}">{{ a.phone }}</a>{% endif %}
@@ -170,9 +171,12 @@
   </div>
   <div class="portrait">
     {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">
+    {% elif a.is_broker %}<img src="{{ url_for('static', filename='broker-jpc.webp') }}" alt="{{ a.name }}">
     {% else %}<div class="none">{{ a.name.split()|map('first')|join|upper|truncate(3, True, '') }}</div>{% endif %}
   </div>
 </header>
+
+{% include '_tarjeta.html' %}
 
 {% if listings %}
 <div class="wrap">
@@ -201,6 +205,8 @@
   </div>
 </div>
 {% endif %}
+
+{% include '_lujo.html' %}
 
 {% if pages %}
 <div class="wrap">
@@ -231,6 +237,8 @@
     <div class="lead">{{ 'Déjeme sus datos y le contesto yo, no una central.' if es
                         else 'Leave your details and I answer you myself, not a call centre.' }}</div>
     <form class="ask" method="post">
+      {# Nobody sees this box. A robot fills in every box it finds, and that gives it away. #}
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="company_url" tabindex="-1" autocomplete="off"></div>
       <label for="name">{{ 'Su nombre' if es else 'Your name' }}</label>
       <input id="name" type="text" name="name" required autocapitalize="words">
       <label for="phone">{{ 'Teléfono' if es else 'Phone' }}</label>

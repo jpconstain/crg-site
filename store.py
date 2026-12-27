@@ -62,7 +62,7 @@ MIGRATIONS = {
     'listings': [('neighborhood', 'TEXT'), ('property_type', 'TEXT'), ('year_built', 'INTEGER'),
                  ('mls_no', 'TEXT')],
     'agents': [('position', 'INTEGER DEFAULT 0')],
-    'leads': [('asked', 'TEXT')],
+    'leads': [('asked', 'TEXT'), ('spam', 'TEXT'), ('told', 'INTEGER DEFAULT 0')],
 }
 
 
@@ -205,7 +205,7 @@ def add_lead(**kw):
 
 
 def uncollected(limit=200):
-    return [dict(r) for r in q('SELECT * FROM leads WHERE collected=0 ORDER BY id LIMIT ?', (limit,))]
+    return [dict(r) for r in q("SELECT * FROM leads WHERE collected=0 AND COALESCE(spam,'')='' ORDER BY id LIMIT ?", (limit,))]
 
 
 def mark_collected(ids):

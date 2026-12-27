@@ -662,6 +662,7 @@
     <form class="ask" method="post">
       {# Nobody sees this box. A robot fills in every box it finds, and that gives it away. #}
       <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="company_url" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="seen" value=""><script>(function(f){function s(){f.elements.seen.value='1'}['pointerdown','keydown','input','focusin','change'].forEach(function(e){f.addEventListener(e,s,{passive:true})})})(document.currentScript.closest('form'))</script>
       <label for="name">{{ 'Su nombre' if es else 'Your name' }}</label>
       <input id="name" type="text" name="name" required autocapitalize="words">
       <label for="phone">{{ 'Teléfono' if es else 'Phone' }}</label>

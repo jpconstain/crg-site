@@ -23,9 +23,11 @@ from itertools import zip_longest
 
 from flask import (Flask, Response, abort, redirect, render_template, request, send_file, url_for)
 
+import alert
 import cards
 import charts
 import idx
+import spam
 import store
 
 app = Flask(__name__)
@@ -469,12 +471,30 @@ def take_lead(kind, source, agent_slug=None):
     # The hidden box filled in means a robot. So does a form with no way to answer it.
     if f.get('company_url') or not ((f.get('phone') or '').strip() or (f.get('email') or '').strip()):
         return
-    store.add_lead(kind=kind, source=source, agent_slug=agent_slug,
-                   name=f.get('name', '')[:120], email=f.get('email', '')[:160],
-                   phone=f.get('phone', '')[:40], message=(f.get('message') or f.get('notes') or '')[:1200],
-                   timeframe=f.get('timeframe', '')[:12],
-                   working_with_agent=f.get('working_with_agent', '')[:12],
-                   asked=(f.get('asked') or '')[:2000])
+    lead = dict(kind=kind, source=source, agent_slug=agent_slug,
+                name=f.get('name', '')[:120], email=f.get('email', '')[:160],
+                phone=f.get('phone', '')[:40], message=(f.get('message') or f.get('notes') or '')[:1200],
+                timeframe=f.get('timeframe', '')[:12],
+                working_with_agent=f.get('working_with_agent', '')[:12],
+                asked=(f.get('asked') or '')[:2000])
+    # At an open house the person is standing there; everywhere else a robot may be writing.
+    lead['spam'] = '' if kind == 'open_house' else spam.reason(lead['name'], lead['email'], lead['phone'],
+                                                               lead['message'], touched=f.get('seen') == '1')
+    store.add_lead(**lead)
+    if not lead['spam']:
+        try:
+            alert.new_lead(lead)
+        except Exception as e:                    # the lead is already safe; the visitor never sees this
+            print('alert failed:', type(e).__name__, flush=True)
+
+
+@app.before_request
+def daily_spam():
+    if request.endpoint not in ('static', None) and datetime.now().hour >= 12:
+        try:
+            alert.spam_digest()
+        except Exception as e:
+            print('digest failed:', type(e).__name__, flush=True)
 
 
 # ── The two doors the office uses ────────────────────────────────────────────
@@ -523,7 +543,7 @@ def sync_report():
         abort(403)
     hits = {r['slug']: r['n'] for r in store.q('SELECT slug, SUM(n) n FROM hits GROUP BY slug')}
     leads, taken = {}, {}
-    for r in store.q('SELECT agent_slug, COUNT(*) n, SUM(collected) c FROM leads GROUP BY agent_slug'):
+    for r in store.q('SELECT agent_slug, COUNT(*) n, SUM(collected) c FROM leads WHERE COALESCE(spam,\'\')=\'\' GROUP BY agent_slug'):
         leads[r['agent_slug'] or ''] = r['n']
         taken[r['agent_slug'] or ''] = r['c'] or 0
     agents = []
@@ -542,7 +562,8 @@ def sync_report():
             'listings': store.q('SELECT COUNT(*) n FROM listings', one=True)['n'],
             'pages': store.q('SELECT COUNT(*) n FROM pages', one=True)['n'],
             'market': store.q('SELECT COUNT(*) n FROM market', one=True)['n'],
-            'waiting': store.q('SELECT COUNT(*) n FROM leads WHERE collected=0', one=True)['n'],
+            'waiting': store.q("SELECT COUNT(*) n FROM leads WHERE collected=0 AND COALESCE(spam,'')=''", one=True)['n'],
+            'spam': store.q("SELECT COUNT(*) n FROM leads WHERE COALESCE(spam,'')!=''", one=True)['n'],
             'agents': agents}
 
 

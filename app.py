@@ -318,7 +318,9 @@ def agent_page(slug):
 def agent_card_public(slug):
     a = dict(get_agent(slug))
     a.setdefault('is_broker', 0)
-    return cards.render(a, store.brand(), photo_data_uri(a.get('photo')))
+    # Without a phone or a licence yet, the card says less rather than somebody else's.
+    return cards.render(a, store.brand(), photo_data_uri(a.get('photo')),
+                        embed=lang() if request.args.get('embed') else None)
 
 
 def absolute(endpoint, **values):

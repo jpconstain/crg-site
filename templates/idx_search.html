@@ -187,7 +187,7 @@
 {{ chrome_css() }}
 </head>
 <body>
-{{ chrome(brand, es, url_for, "buy") }}
+{{ chrome(brand, es, url_for, 'buy', a if a and not a.is_broker else none) }}
 <div class="progress" id="prog"></div>
 
 <div class="band">

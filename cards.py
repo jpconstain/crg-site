@@ -6,6 +6,7 @@ is published, and that page draws itself from a single `const CARD = {…}` obje
 another realtor is the same file with that object swapped. Nothing about the layout, the QR, the
 vCard or the wording changes — only whose card it is.
 """
+import html
 import json
 import os
 import re
@@ -73,7 +74,9 @@ def card_data(agent, brand, photo=None):
     slug = agent['slug'] or slugify(agent['name'])
     if site:
         data['search'] = f'{site}/buscar/{slug}' if not agent['is_broker'] else f'{site}/buscar'
-        data['valuation'] = base.get('valuation') or f'{site}/p/a/{slug}'
+        # The published card's valuation link is the broker's own WhatsApp: right on his card,
+        # and on anybody else's it would send their client to him.
+        data['valuation'] = (base.get('valuation') if agent['is_broker'] else '') or f'{site}/p/a/{slug}#talk'
     # A sales associate is not a broker. The card's own wording says "Broker & Founder",
     # "Real Estate Broker · FL" and "Licensed Real Estate Broker" — true of the broker and
     # a misstatement of licence status on anybody else's card, which is a DBPR matter and
@@ -81,17 +84,21 @@ def card_data(agent, brand, photo=None):
     if not agent['is_broker']:
         title = (agent['title'] or '').strip()
         data['roles'] = {
-            'es': {'role': title or 'Asesor inmobiliario',
+            'es': {'role': title or 'Bienes raíces',
                    'specH': 'FICHA DEL AGENTE',
                    'sTypeV': 'Asociado de ventas · FL',
                    'badge': 'Asociado licenciado',
                    'legal': 'Licensed Real Estate Sales Associate'},
-            'en': {'role': title or 'Realtor®',
+            'en': {'role': title or 'Real estate',
                    'specH': 'AGENT SPEC SHEET',
                    'sTypeV': 'Sales Associate · FL',
                    'badge': 'Licensed Sales Associate',
                    'legal': 'Licensed Real Estate Sales Associate'},
         }
+        # No licence number on file yet: the card does not claim a licence for them.
+        if not (agent['license_no'] or '').strip():
+            for lg, legal in (('es', 'Bienes raíces'), ('en', 'Real Estate')):
+                data['roles'][lg].update(sTypeV='', badge='Miami', legal=legal)
         # And nothing of the broker's own bleeds onto their card: no areas they never
         # claimed, no Instagram that is not theirs.
         data['areas'] = areas
@@ -110,11 +117,30 @@ def _url(site):
     return site
 
 
-def render(agent, brand, photo=None):
+# Inside the realtor's page the card brings its face, its buttons and its details; the page
+# around it already has the logo and the language switch.
+EMBED_CSS = '''<style>
+  html, body { background:transparent !important; min-height:0 !important; }
+  body { padding:0 !important; } .top, .foot { display:none !important; } .wrap { max-width:none !important; }
+  .modal { align-items:flex-end !important; background:#111d !important; }
+  .toast { bottom:auto !important; top:330px; }
+</style>'''
+
+
+def render(agent, brand, photo=None, embed=None):
     page = open(TEMPLATE, encoding='utf-8').read()
     data = card_data(agent, brand, photo)
     block = 'const CARD = ' + json.dumps(data, ensure_ascii=False, indent=2) + ';'
     page = CARD_BLOCK.sub(lambda _: block, page, count=1)
     name = f"{data['first']} {data['last']}".strip()
     page = TITLE_TAG.sub(f"<title>{name} | {data.get('company', '')}</title>", page, count=1)
+    # What WhatsApp and the rest show when the card is shared: this realtor, not the broker.
+    role = ((data.get('roles') or {}).get('en') or {}).get('legal') or 'Licensed Real Estate Broker'
+    for tag, text in ((r'name="description"', f'{name}, {role} in Miami. Save the contact, WhatsApp, call or e-mail.'),
+                      (r'property="og:title"', f"{name} | {data.get('company', '')}"),
+                      (r'property="og:description"', f'{role} · Miami Real Estate')):
+        page = re.sub(rf'(<meta {tag} content=")[^"]*(")', lambda m: m.group(1) + html.escape(text) + m.group(2), page, count=1)
+    if embed:
+        page = page.replace('</head>', EMBED_CSS + '</head>', 1)
+        page = page.replace('let lang = (', f"try{{ localStorage.setItem('crgLang', '{embed}') }}catch(e){{}}\nlet lang = (", 1)
     return page

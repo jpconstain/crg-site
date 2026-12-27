@@ -76,16 +76,21 @@
 {# ── The header every page wears ──────────────────────────────────────────
    A thin bar with how to reach the office, then the navigation. Written once
    here so the realtor pages, the search and a listing all carry the same one. #}
-{% macro chrome(brand, es, url_for, active='') -%}
+{# With an agent, every link and every number in the header is that agent's: the person who came
+   in through Nora's page must never be handed to somebody else. #}
+{% macro chrome(brand, es, url_for, active='', a=none) -%}
+{% set su = a.slug if a else none %}
+{% set inicio = url_for('agent_page', slug=su) if a else url_for('home') %}
+{% set hablar = inicio ~ ('#talk' if a else '#hablemos') %}
 <div class="crg-top">
   <div class="in">
     <div class="crg-who">
-      {% if brand.broker %}<span class="nm">{{ brand.broker }}</span>{% endif %}
-      <a href="{{ url_for('home') }}#hablemos">{{ 'Escríbanos' if es else 'Contact us' }}</a>
-      {% if brand.phone %}<a href="tel:{{ brand.phone }}">{{ brand.phone }}</a>{% endif %}
+      {% if a %}<span class="nm">{{ a.name }}</span>{% elif brand.broker %}<span class="nm">{{ brand.broker }}</span>{% endif %}
+      <a href="{{ hablar }}">{{ 'Escríbanos' if es else 'Contact us' }}</a>
+      {% set tel = a.phone if a else brand.phone %}{% if tel %}<a href="tel:{{ tel }}">{{ tel }}</a>{% endif %}
     </div>
     <div class="crg-side">
-      {% if brand.instagram %}<a href="https://instagram.com/{{ brand.instagram|replace('@','') }}"
+      {% set ig = a.instagram if a else brand.instagram %}{% if ig %}<a href="https://instagram.com/{{ ig|replace('@','') }}"
          target="_blank" rel="noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1"/></svg></a>{% endif %}
       <span class="lang">
@@ -98,42 +103,42 @@
 
 <div class="crg-nav" id="crgnav">
   <div class="in">
-    <a class="brand" href="{{ url_for('home') }}">
+    <a class="brand" href="{{ inicio }}">
       <img src="{{ url_for('static', filename='crg-mark.png') }}" alt="" class="mark">
       <span>{{ brand.name }}</span>
     </a>
     <nav class="menu">
-      <a href="{{ url_for('home') }}" class="{{ 'on' if active == 'home' }}">{{ 'Inicio' if es else 'Home' }}</a>
+      <a href="{{ inicio }}" class="{{ 'on' if active == 'home' }}">{{ 'Inicio' if es else 'Home' }}</a>
 
       <span class="drop {{ 'on' if active == 'buy' }}">
-        <a href="{{ url_for('idx_search', kind='sale') }}">{{ 'Comprar' if es else 'Buy' }}<i></i></a>
+        <a href="{{ url_for('idx_search', slug=su, kind='sale') }}">{{ 'Comprar' if es else 'Buy' }}<i></i></a>
         <span class="sub">
-          <a href="{{ url_for('idx_search', kind='sale') }}">{{ 'Buscar en venta' if es else 'Search for sale' }}</a>
-          <a href="{{ url_for('home') }}#zonas">{{ 'Por zona' if es else 'By area' }}</a>
-          <a href="{{ url_for('home') }}#mercado">{{ 'El mercado hoy' if es else 'The market today' }}</a>
+          <a href="{{ url_for('idx_search', slug=su, kind='sale') }}">{{ 'Buscar en venta' if es else 'Search for sale' }}</a>
+          <a href="{{ url_for('area_page', slug='doral', agent=su) if a else url_for('home') ~ '#zonas' }}">{{ 'Por zona' if es else 'By area' }}</a>
+          {% if not a %}<a href="{{ url_for('home') }}#mercado">{{ 'El mercado hoy' if es else 'The market today' }}</a>{% endif %}
         </span>
       </span>
 
       <span class="drop {{ 'on' if active == 'rent' }}">
-        <a href="{{ url_for('idx_search', kind='lease') }}">{{ 'Rentar' if es else 'Rent' }}<i></i></a>
+        <a href="{{ url_for('idx_search', slug=su, kind='lease') }}">{{ 'Rentar' if es else 'Rent' }}<i></i></a>
         <span class="sub">
-          <a href="{{ url_for('idx_search', kind='lease') }}">{{ 'Buscar en renta' if es else 'Search for lease' }}</a>
-          <a href="{{ url_for('home') }}#hablemos">{{ 'Soy propietario' if es else "I'm an owner" }}</a>
+          <a href="{{ url_for('idx_search', slug=su, kind='lease') }}">{{ 'Buscar en renta' if es else 'Search for lease' }}</a>
+          <a href="{{ hablar }}">{{ 'Soy propietario' if es else "I'm an owner" }}</a>
         </span>
       </span>
 
       <span class="drop {{ 'on' if active == 'sell' }}">
-        <a href="{{ url_for('home') }}#hablemos">{{ 'Vender' if es else 'Sell' }}<i></i></a>
+        <a href="{{ hablar }}">{{ 'Vender' if es else 'Sell' }}<i></i></a>
         <span class="sub">
-          <a href="{{ url_for('home') }}#hablemos">{{ '¿Cuánto vale mi casa?' if es else "What's my home worth?" }}</a>
-          <a href="{{ url_for('home') }}#mercado">{{ 'Precios de mi zona' if es else 'Prices in my area' }}</a>
+          <a href="{{ hablar }}">{{ '¿Cuánto vale mi casa?' if es else "What's my home worth?" }}</a>
+          {% if not a %}<a href="{{ url_for('home') }}#mercado">{{ 'Precios de mi zona' if es else 'Prices in my area' }}</a>{% endif %}
         </span>
       </span>
 
-      <a href="{{ url_for('home') }}#servicios">{{ 'Nosotros' if es else 'About' }}</a>
-      <a href="{{ url_for('home') }}#hablemos">{{ 'Contacto' if es else 'Contact' }}</a>
+      {% if not a %}<a href="{{ url_for('home') }}#servicios">{{ 'Nosotros' if es else 'About' }}</a>{% endif %}
+      <a href="{{ hablar }}">{{ 'Contacto' if es else 'Contact' }}</a>
     </nav>
-    <a class="cta" href="{{ url_for('idx_search') }}">{{ 'Buscar propiedades' if es else 'Search homes' }}</a>
+    <a class="cta" href="{{ url_for('idx_search', slug=su) }}">{{ 'Buscar propiedades' if es else 'Search homes' }}</a>
     <button class="burger" id="crgburger" aria-label="Menú"><i></i><i></i><i></i></button>
   </div>
 </div>

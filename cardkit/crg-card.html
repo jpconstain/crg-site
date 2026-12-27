@@ -299,11 +299,17 @@ function init(){
   $("fAddr").textContent=CARD.address;
   $("fIg").innerHTML = CARD.instagram ? `<a href="https://instagram.com/${CARD.instagram}" target="_blank" rel="noopener">@${CARD.instagram}</a>` : "—";
   $("waBtn").href="https://wa.me/"+CARD.whatsapp; $("callBtn").href="tel:"+CARD.phone; $("mailBtn").href="mailto:"+CARD.email;
+  const hide=(el,sel)=>{ const box=el&&(sel?el.closest(sel):el); if(box) box.style.display="none"; };
+  if(!CARD.areas.length) hide($("areas"),".section");
+  if(!CARD.phone) hide($("fPhone"),".sp"); if(!CARD.email) hide($("fMail"),".sp"); if(!CARD.instagram) hide($("fIg"),".sp");
+  if(!CARD.phone && !CARD.email) hide($("saveBtn"));
+  if(!CARD.license){ hide(document.querySelector(".mls")); hide(document.querySelector('[data-t="sTypeV"]'),".sp"); }
+  if(!CARD.whatsapp) $("waBtn").style.display="none"; if(!CARD.phone) $("callBtn").style.display="none"; if(!CARD.email) $("mailBtn").style.display="none";
   $("searchBtn").href=CARD.search; $("valBtn").href=CARD.valuation;
   $("areas").innerHTML = CARD.areas.map(a=>`<span class="area">${a}</span>`).join("");
   const ROLE = CARD.roles && (CARD.roles.en || CARD.roles.es);
   $("legalName").textContent=CARD.company+" · "+((ROLE&&ROLE.legal)||"Licensed Real Estate Broker");
-  $("legalLine").textContent=CARD.address+" · Lic. "+CARD.license;
+  $("legalLine").textContent=CARD.address+(CARD.license?" · Lic. "+CARD.license:"");
   render();
 }
 function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800); }

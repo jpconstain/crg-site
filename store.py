@@ -148,6 +148,10 @@ TABLES = {
 
 def publish(bundle):
     """Replace the published copy with what the office just sent. Leads are never touched."""
+    # A test address left in the office is nobody's e-mail, and never goes on a public page.
+    for a in bundle.get('agents') or []:
+        if (a.get('email') or '').lower().endswith(('.local', '.test')):
+            a['email'] = ''
     c = conn()
     for key, value in (bundle.get('office') or {}).items():
         c.execute('INSERT OR REPLACE INTO office (key, value) VALUES (?,?)', (key, str(value)))

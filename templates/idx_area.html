@@ -15,7 +15,7 @@
 {{ chrome_css() }}
 </head>
 <body>
-{{ chrome(brand, es, url_for, '') }}
+{{ chrome(brand, es, url_for, '', a if a and not a.is_broker else none) }}
 
 <div class="band">
   <video class="vid" id="vid" muted loop playsinline preload="none"

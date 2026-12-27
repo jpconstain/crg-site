@@ -146,37 +146,47 @@
 {{ chrome_css() }}
 </head>
 <body>
-{{ chrome(brand, es, url_for, "") }}
+{{ chrome(brand, es, url_for, '', a if a and not a.is_broker else none) }}
 <div class="progress" id="bar"></div>
 
 
 
-<header class="hero">
-  <div class="aurora"></div>
-  <div>
-    <div class="eyebrow">{{ brand.name }}{% if a.license_no %} · {{ a.license_no }}{% endif %}</div>
-    <h1>{% for w in a.name.split() %}<span class="w" style="animation-delay:{{ 0.25 + loop.index0 * 0.09 }}s">{{ w }}</span>{{ ' ' }}{% endfor %}</h1>
-    <div class="role">{{ a.title or ('Asesora inmobiliaria' if es else 'Realtor') }}</div>
-    {% if a.bio %}<p class="bio">{{ a.bio }}</p>{% endif %}
-    {% if a.areas %}
-    <div class="areas">{% for z in a.areas.split(',') %}<span>{{ z.strip() }}</span>{% endfor %}</div>
-    {% endif %}
-    <div class="acts">
-      <a class="gold" href="{{ url_for('idx_search', slug=a.slug) }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
-      <a class="ghost" href="{{ url_for('agent_vcard', slug=a.slug) }}">{{ 'Guardar contacto' if es else 'Save contact' }}</a>
-      <a class="ghost" href="#talk">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
-      {% if a.whatsapp %}<a class="ghost" href="https://wa.me/{{ a.whatsapp }}" target="_blank">WhatsApp</a>
-      {% elif a.phone %}<a class="ghost" href="tel:{{ a.phone }}">{{ a.phone }}</a>{% endif %}
-    </div>
+<div class="wrap duo">
+  <aside class="cardside">
+    <iframe id="card" src="{{ card_url }}?embed=1&lang={{ lang }}" title="{{ 'Tarjeta de' if es else 'Card of' }} {{ a.name }}" scrolling="no"></iframe>
+  </aside>
+  <div class="homes">
+    <form class="finda" action="{{ url_for('idx_search', slug=a.slug) }}">
+      <input name="q" aria-label="{{ 'Buscar propiedades' if es else 'Search homes' }}" placeholder="{{ 'Ciudad, barrio, código postal o MLS…' if es else 'City, neighborhood, ZIP or MLS…' }}">
+      <button type="submit">{{ 'Buscar' if es else 'Search' }}</button>
+    </form>
+    {% include '_lujo.html' %}
   </div>
-  <div class="portrait">
-    {% if a.photo %}<img src="{{ url_for('public_image', name=a.photo) }}" alt="{{ a.name }}">
-    {% elif a.is_broker %}<img src="{{ url_for('static', filename='broker-jpc.webp') }}" alt="{{ a.name }}">
-    {% else %}<div class="none">{{ a.name.split()|map('first')|join|upper|truncate(3, True, '') }}</div>{% endif %}
-  </div>
-</header>
-
-{% include '_tarjeta.html' %}
+</div>
+<style>
+  .duo { display:grid; grid-template-columns:430px 1fr; gap:44px; align-items:start; padding-top:36px; padding-bottom:40px; }
+  .cardside iframe { display:block; width:100%; height:1420px; border:0; border-radius:20px; }
+  .homes { min-width:0; }
+  .homes .wrap { padding:0; } .homes .band-lujo { padding:34px 0 0 !important; }
+  .homes .lx { grid-template-columns:repeat(2,1fr); }
+  .finda { display:flex; gap:8px; padding:7px 7px 7px 20px; border:1px solid var(--line); border-radius:40px; background:rgba(243,238,225,.05); }
+  .finda input { flex:1; min-width:0; border:0; background:none; color:var(--cream); font:300 16px var(--sans); outline:none; }
+  .finda:focus-within { border-color:var(--champagne); }
+  .finda button { margin:0; padding:14px 26px; border-radius:40px; letter-spacing:0; font-size:14px; text-transform:none; }
+  .finda button::after { display:none; }
+  @media (max-width:980px) { .duo { grid-template-columns:1fr; gap:34px; padding-top:18px; } .cardside { width:100%; max-width:460px; margin:0 auto; } }
+  @media (max-width:600px) { .homes .lx { grid-template-columns:1fr; } .duo { padding-left:14px; padding-right:14px; } }
+</style>
+<script>
+  // The card is as tall as what it says; the page makes room for all of it.
+  (function () {
+    var f = document.getElementById('card');
+    function fit() { try { f.style.height = f.contentDocument.querySelector('.wrap').offsetHeight + 'px'; } catch (e) {} }
+    f.addEventListener('load', function () { fit(); setTimeout(fit, 900); });
+    if (f.contentDocument && f.contentDocument.readyState === 'complete') fit();
+    addEventListener('resize', fit);
+  })();
+</script>
 
 {% if listings %}
 <div class="wrap">
@@ -205,8 +215,6 @@
   </div>
 </div>
 {% endif %}
-
-{% include '_lujo.html' %}
 
 {% if pages %}
 <div class="wrap">

@@ -154,6 +154,11 @@ def home():
     if request.method == 'POST':
         take_lead(kind='office', source='La página de la oficina' if lang() == 'es' else 'The office page')
         return redirect(url_for('home', thanks=1))
+    return front_page()
+
+
+def front_page(a=None):
+    """The office's front page. With a realtor it is the same page, signed by her."""
     listings = store.q('SELECT * FROM listings ORDER BY price DESC')
     agents = store.q('SELECT * FROM agents ORDER BY is_broker DESC, position, name')
     places = []
@@ -185,8 +190,8 @@ def home():
             l['mls_photo'] = shots[0] if shots else ''
     return render_template('home.html', agents=agents, listings=listings, places=places,
                            areas=idx.AREAS, lujo=lujo, luxury_min=idx.LUXURY_MIN,
-                           luxury_type=idx.LUXURY_TYPE, me=broker,
-                           market=market_for_home(), timeframes=timeframes(), fresh=fresh,
+                           luxury_type=idx.LUXURY_TYPE, me=a or broker,
+                           market=market_for_home(), timeframes=timeframes(), fresh=fresh, a=a,
                            thanks=request.args.get('thanks'),
                            closed=store.office('closed_year'), volume=store.office('volume_year'))
 
@@ -305,13 +310,7 @@ def agent_page(slug):
                   source=(f"La página de {a['name']}" if lang() == 'es' else f"{a['name']}'s page"))
         return redirect(url_for('agent_page', slug=slug, thanks=1))
     store.seen('a/' + slug)
-    return render_template('public_agent.html', a=a,
-                           listings=store.q('SELECT * FROM listings WHERE agent_slug=? ORDER BY price DESC', (slug,)),
-                           pages=store.q('SELECT slug, title, headline, kind FROM pages WHERE agent_slug=? LIMIT 4', (slug,)),
-                           timeframes=timeframes(), thanks=request.args.get('thanks'),
-                           lujo=quiet(mls_pool.submit(idx.luxury, 6)), luxury_min=idx.LUXURY_MIN,
-                           luxury_type=idx.LUXURY_TYPE,
-                           card_url=url_for('agent_card_public', slug=slug))
+    return front_page(None if a['is_broker'] else a)
 
 
 @app.route('/p/a/<slug>/card')

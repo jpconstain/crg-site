@@ -3,12 +3,16 @@
 <html lang="{{ lang }}">
 {% import '_macros.html' as art %}
 {% set es = lang == 'es' %}
+{# One page for the office and for every realtor. With `a` it is that realtor's: her name, her
+   title, her numbers, and every link and every lead stays with her. Nothing else changes. #}
+{% set su = a.slug if a else none %}
+{% set cargo = (a.title or ('Bienes raíces' if es else 'Real estate')) if a else '' %}
 <head>
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ brand.name }}{% if brand.tagline %} · {{ brand.tagline }}{% endif %}</title>
-<meta name="description" content="{{ brand.tagline or brand.name }}">
+<title>{% if a %}{{ a.name }} · {{ brand.name }}{% else %}{{ brand.name }}{% if brand.tagline %} · {{ brand.tagline }}{% endif %}{% endif %}</title>
+<meta name="description" content="{{ (a.name ~ ' · ' ~ cargo ~ ' · ' ~ brand.name) if a else (brand.tagline or brand.name) }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
@@ -127,6 +131,7 @@
   .hme { display:flex; align-items:center; gap:14px; max-width:560px; margin:18px auto 0; padding:9px 10px 9px 9px; text-align:left;
          border:1px solid rgba(243,238,225,.22); border-radius:46px; background:rgba(6,16,28,.55); }
   .hme img { width:58px; height:58px; border-radius:50%; object-fit:cover; flex:0 0 auto; }
+  .hme .hi { width:58px; height:58px; border-radius:50%; flex:0 0 auto; display:grid; place-items:center; background:var(--champagne); color:#07121F; font:400 22px var(--serif); }
   .hme .hn { flex:1; min-width:0; line-height:1.3; }
   .hme b { display:block; font:400 20px/1.15 var(--serif); } .hme span { font-size:12.5px; color:rgba(243,238,225,.75); }
   .hme .hs { flex:0 0 auto; padding:13px 20px; border-radius:40px; font-size:13px; font-weight:500; color:#07121F; background:var(--champagne); }
@@ -343,7 +348,7 @@
 <body>
 <div class="progress" id="bar"></div>
 
-{{ chrome(brand, es, url_for, "home") }}
+{{ chrome(brand, es, url_for, "home", a) }}
 
 <header class="hero has-video">
   <div class="sky"></div>
@@ -362,7 +367,7 @@
   <div class="grain"></div>
 
   <div class="in">
-    <div class="eyebrow">{{ brand.tagline or ('Bienes raíces · Miami, Florida' if es else 'Real Estate · Miami, Florida') }}</div>
+    <div class="eyebrow">{% if a %}{{ a.name }} · {{ cargo }}{% else %}{{ brand.tagline or ('Bienes raíces · Miami, Florida' if es else 'Real Estate · Miami, Florida') }}{% endif %}</div>
     <h1>{% for w in ('Bienes raíces premium para inversionistas que van más allá de la propiedad' if es else 'Premium real estate for investors beyond ownership').split() %}<span class="w"><i style="animation-delay:{{ 0.35 + loop.index0 * 0.09 }}s">{{ w }}</i></span>{{ ' ' }}{% endfor %}</h1>
     <p class="claim">{{ 'Compramos, vendemos y rentamos en el sur de la Florida. Un broker que contesta el teléfono y un equipo que conoce su cuadra.'
                         if es else 'We buy, sell and lease across South Florida. A broker who answers the phone and a team that knows your block.' }}</p>
@@ -372,9 +377,11 @@
     </form>
     {% if me %}
     <div class="hme">
-      <img src="{{ url_for('public_image', name=me.photo) if me.photo else url_for('static', filename='broker-jpc.webp') }}" alt="{{ me.name }}">
-      <a class="hn" href="#tarjeta"><b>{{ me.name }}</b><span>{{ 'Su broker' if es else 'Your broker' }} · {{ me.phone }}</span></a>
-      <a class="hs" href="{{ url_for('agent_vcard', slug=me.slug) }}">{{ 'Guardar contacto' if es else 'Save contact' }}</a>
+      {% if me.photo or me.is_broker %}<img src="{{ url_for('public_image', name=me.photo) if me.photo else url_for('static', filename='broker-jpc.webp') }}" alt="{{ me.name }}">
+      {% else %}<i class="hi">{{ me.name.split()|map('first')|join|upper }}</i>{% endif %}
+      <a class="hn" href="#tarjeta"><b>{{ me.name }}</b><span>{% if a %}{{ cargo }}{% else %}{{ 'Su broker' if es else 'Your broker' }}{% endif %}{% if me.phone %} · {{ me.phone }}{% endif %}</span></a>
+      {% if me.phone or me.email %}<a class="hs" href="{{ url_for('agent_vcard', slug=me.slug) }}">{{ 'Guardar contacto' if es else 'Save contact' }}</a>
+      {% else %}<a class="hs" href="#hablemos">{{ 'Escríbame' if es else 'Write to me' }}</a>{% endif %}
     </div>
     {% endif %}
   </div>
@@ -395,8 +402,7 @@
   <div class="cue"></div>
 </header>
 
-{% include '_tarjeta.html' %}
-{% include '_lujo.html' %}
+{% include '_duo.html' %}
 
 <div class="ribbon reveal">
   <div><b>{{ 'Sur de la Florida' if es else 'South Florida' }}</b><span>{{ 'nuestro territorio' if es else 'our territory' }}</span></div>
@@ -478,12 +484,12 @@
     <div class="head">
       <div><div class="no">03</div><h2>{{ 'Recién en el mercado' if es else 'Just on the market' }}</h2>
         <div class="sub">{{ 'Del MLS de Miami, en vivo. Pregúntenos por cualquiera.' if es else 'From the Miami MLS, live. Ask us about any of them.' }}</div></div>
-      <div><a class="btn sm" href="{{ url_for('idx_search') }}">{{ 'Buscar todo el MLS' if es else 'Search the whole MLS' }}</a></div>
+      <div><a class="btn sm" href="{{ url_for('idx_search', slug=su) }}">{{ 'Buscar todo el MLS' if es else 'Search the whole MLS' }}</a></div>
     </div>
     <div class="rule"></div>
     <div class="fresh">
       {% for l in fresh %}
-      <a class="fcard" href="{{ url_for('idx_listing', mls_no=l.mls_no) }}">
+      <a class="fcard" href="{{ url_for('idx_listing', mls_no=l.mls_no, slug=su) }}">
         <div class="fshot"><i style="background-image:url('{{ l.cover }}')"></i>
           <span class="ftag">{{ ('En renta' if es else 'For lease') if l.kind == 'lease' else ('En venta' if es else 'For sale') }}</span>
         </div>
@@ -510,7 +516,7 @@
     <div class="rule"></div>
     <div class="zonas">
       {% for slug, name, city in areas %}
-      <a href="{{ url_for('area_page', slug=slug) }}"><b>{{ name }}</b><span>{{ 'ver propiedades' if es else 'see homes' }}</span></a>
+      <a href="{{ url_for('area_page', slug=slug, agent=su) }}"><b>{{ name }}</b><span>{{ 'ver propiedades' if es else 'see homes' }}</span></a>
       {% endfor %}
     </div>
   </div>
@@ -518,7 +524,7 @@
 
 <div class="wrap" id="proceso">
   <div class="sec reveal">
-    <div class="head"><div><div class="no">04</div><h2>{{ 'Cómo trabajamos' if es else 'How we work' }}</h2>
+    <div class="head"><div><div class="no">05</div><h2>{{ 'Cómo trabajamos' if es else 'How we work' }}</h2>
       <div class="sub">{{ 'Un proceso simple, con una persona que responde' if es else 'A simple process, with a person who answers' }}</div></div></div>
     <div class="rule"></div>
     <div class="steps stg">
@@ -538,7 +544,7 @@
 <div class="wrap" id="mercado">
   <div class="sec reveal">
     <div class="head">
-      <div><div class="no">05</div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
+      <div><div class="no">06</div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
         <div class="sub">{{ market.area }} · {{ market.labels[-1] }}{{ ' · contra el mismo mes del año pasado' if es else ' · against the same month a year ago' }}</div></div>
     </div>
     <div class="kpis">
@@ -638,11 +644,12 @@
   <div class="wrap">
     <h2>{{ 'Tiene una propiedad o un presupuesto en mente?' if es else 'Have a property or a budget in mind?' }}</h2>
     <p>{{ 'Cuéntenos. Le respondemos el mismo día.' if es else 'Tell us. We reply the same day.' }}</p>
-    <a class="btn" href="{{ url_for('idx_search') }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
+    <a class="btn" href="{{ url_for('idx_search', slug=su) }}">{{ 'Buscar propiedades' if es else 'Search properties' }}</a>
     <a class="btn" href="#hablemos" style="margin-left:12px;background:none;color:var(--champagne);border:1px solid rgba(201,169,106,.4)">{{ 'Hablemos' if es else 'Let’s talk' }}</a>
   </div>
 </div>
 
+<span id="talk"></span>
 <div class="wrap" id="hablemos">
   <div class="sec reveal">
     {% if thanks %}
@@ -650,7 +657,7 @@
     <h2>{{ 'Gracias' if es else 'Thank you' }}</h2>
     <div class="sub">{{ 'Le respondemos en breve.' if es else 'We will be in touch shortly.' }}</div>
     {% else %}
-    <div class="head"><div><div class="no">06</div><h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
+    <div class="head"><div><div class="no">{{ '07' if market else '06' }}</div><h2>{{ 'Hablemos' if es else 'Let’s talk' }}</h2>
       <div class="sub">{{ 'Le contesta un asesor, no una central.' if es else 'An agent answers you, not a call centre.' }}</div></div></div>
     <form class="ask" method="post">
       {# Nobody sees this box. A robot fills in every box it finds, and that gives it away. #}
@@ -675,7 +682,7 @@
 <div class="foot">
   <b>{{ brand.name }}</b>{% if brand.dre %} · {{ brand.dre }}{% endif %}<br>
   {% if brand.address %}{{ brand.address }}<br>{% endif %}
-  {% if brand.phone %}{{ brand.phone }}{% endif %}{% if brand.email %} · {{ brand.email }}{% endif %}<br>
+  {% if a %}{{ [a.name, a.license_no, a.phone, a.email]|select|join(' · ') }}{% else %}{% if brand.phone %}{{ brand.phone }}{% endif %}{% if brand.email %} · {{ brand.email }}{% endif %}{% endif %}<br>
   {{ 'Igualdad de Oportunidades de Vivienda' if es else 'Equal Housing Opportunity' }}
 </div>
 
@@ -816,10 +823,10 @@
   window.buscar = function (e) {
     e.preventDefault();
     var q = (document.getElementById('q').value || '').trim();
-    if (!q) { location.href = '/buscar'; return; }
-    if (/^[A-Za-z]{1,2}\d{6,9}$/.test(q)) { location.href = '/listing/' + encodeURIComponent(q.toUpperCase()); return; }
-    if (/^\d{5}$/.test(q)) { location.href = '/buscar?zip=' + encodeURIComponent(q); return; }
-    location.href = '/buscar?q=' + encodeURIComponent(q);
+    var su = {{ (('/' ~ su) if su else '')|tojson }};
+    if (!q) { location.href = '/buscar' + su; return; }
+    if (/^[A-Za-z]{1,2}\d{6,9}$/.test(q)) { location.href = '/listing/' + encodeURIComponent(q.toUpperCase()) + su; return; }
+    location.href = '/buscar' + su + '?q=' + encodeURIComponent(q);
   };
 })();
 </script>

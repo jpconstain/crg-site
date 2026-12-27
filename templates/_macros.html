@@ -114,8 +114,8 @@
         <a href="{{ url_for('idx_search', slug=su, kind='sale') }}">{{ 'Comprar' if es else 'Buy' }}<i></i></a>
         <span class="sub">
           <a href="{{ url_for('idx_search', slug=su, kind='sale') }}">{{ 'Buscar en venta' if es else 'Search for sale' }}</a>
-          <a href="{{ url_for('area_page', slug='doral', agent=su) if a else url_for('home') ~ '#zonas' }}">{{ 'Por zona' if es else 'By area' }}</a>
-          {% if not a %}<a href="{{ url_for('home') }}#mercado">{{ 'El mercado hoy' if es else 'The market today' }}</a>{% endif %}
+          <a href="{{ inicio ~ '#zonas' }}">{{ 'Por zona' if es else 'By area' }}</a>
+          <a href="{{ inicio }}#mercado">{{ 'El mercado hoy' if es else 'The market today' }}</a>
         </span>
       </span>
 
@@ -131,11 +131,11 @@
         <a href="{{ hablar }}">{{ 'Vender' if es else 'Sell' }}<i></i></a>
         <span class="sub">
           <a href="{{ hablar }}">{{ '¿Cuánto vale mi casa?' if es else "What's my home worth?" }}</a>
-          {% if not a %}<a href="{{ url_for('home') }}#mercado">{{ 'Precios de mi zona' if es else 'Prices in my area' }}</a>{% endif %}
+          <a href="{{ inicio }}#mercado">{{ 'Precios de mi zona' if es else 'Prices in my area' }}</a>
         </span>
       </span>
 
-      {% if not a %}<a href="{{ url_for('home') }}#servicios">{{ 'Nosotros' if es else 'About' }}</a>{% endif %}
+      <a href="{{ inicio }}#servicios">{{ 'Nosotros' if es else 'About' }}</a>
       <a href="{{ hablar }}">{{ 'Contacto' if es else 'Contact' }}</a>
     </nav>
     <a class="cta" href="{{ url_for('idx_search', slug=su) }}">{{ 'Buscar propiedades' if es else 'Search homes' }}</a>

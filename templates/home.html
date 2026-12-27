@@ -369,8 +369,8 @@
   <div class="in">
     <div class="eyebrow">{% if a %}{{ a.name }} · {{ cargo }}{% else %}{{ brand.tagline or ('Bienes raíces · Miami, Florida' if es else 'Real Estate · Miami, Florida') }}{% endif %}</div>
     <h1>{% for w in ('Bienes raíces premium para inversionistas que van más allá de la propiedad' if es else 'Premium real estate for investors beyond ownership').split() %}<span class="w"><i style="animation-delay:{{ 0.35 + loop.index0 * 0.09 }}s">{{ w }}</i></span>{{ ' ' }}{% endfor %}</h1>
-    <p class="claim">{{ 'Compramos, vendemos y rentamos en el sur de la Florida. Un broker y un equipo que escuchan, entienden lo que cada cliente necesita y están aquí para servirle.'
-                        if es else 'We buy, sell and lease across South Florida. A broker and a team who listen, understand what each client needs, and are here to serve you.' }}</p>
+    <p class="claim">{{ 'Compre, venda o invierta con un broker y un equipo que juegan de su lado. Escuchamos, negociamos fuerte y le acompañamos hasta las llaves.'
+                        if es else 'Buy, sell or invest with a broker and a team on your side. We listen, we negotiate hard, and we stay with you all the way to the keys.' }}</p>
     <form class="find" onsubmit="buscar(event)">
       <input id="q" placeholder="{{ 'Ciudad, código postal o número de MLS…' if es else 'City, ZIP or MLS number…' }}">
       <button type="submit">{{ 'Buscar' if es else 'Search' }}</button>

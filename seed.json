@@ -25,6 +25,36 @@
       "instagram": "jpconstainrealtor",
       "is_broker": 1,
       "position": 0
+    },
+    {
+      "slug": "alba-sanabria",
+      "name": "Alba Sanabria",
+      "title": "",
+      "email": "",
+      "phone": "",
+      "whatsapp": "",
+      "license_no": "",
+      "photo": "",
+      "areas": "",
+      "instagram": "",
+      "bio": "",
+      "position": 0,
+      "is_broker": 0
+    },
+    {
+      "slug": "nora-rondinel",
+      "name": "Nora Rondinel",
+      "title": "Realtor®",
+      "email": "nora.realtor12@gmail.com",
+      "phone": "(305) 590-7004",
+      "whatsapp": "13055907004",
+      "license_no": "3450404",
+      "photo": "agent-nora-rondinel.jpg",
+      "areas": "Downtown Miami, Brickell, Edgewater, Miami Beach, Doral, Coral Gables, Aventura, Hialeah, Hialeah Gardens",
+      "instagram": "nora_rondinel",
+      "bio": "",
+      "position": 0,
+      "is_broker": 0
     }
   ],
   "listings": [],

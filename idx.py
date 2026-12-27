@@ -202,7 +202,7 @@ def one(mls_no):
     return None
 
 
-def photos(listing, limit=20):
+def photos(listing, limit=100):
     """Pictures for an MLS number or a listing key — the feed is asked by both names."""
     listing = (str(listing or '')).strip()
     if not configured() or not listing:

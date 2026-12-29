@@ -27,6 +27,7 @@ import alert
 import cards
 import charts
 import idx
+import market_auto
 import spam
 import store
 
@@ -112,21 +113,41 @@ def agent_by_host():
     return rows[0] if len(rows) == 1 else None
 
 
+def day_name(v, es):
+    try:
+        d = datetime.strptime(str(v)[:10], '%Y-%m-%d')
+    except ValueError:
+        return ''
+    m = (charts.MONTHS_ES if es else charts.MONTHS_EN)[d.month - 1]
+    return f'{d.day} {m} {d.year}' if es else f'{m} {d.day}, {d.year}'
+
+
 def market_for_home():
     """The area with the longest run of months is the one the front page talks about."""
-    areas = store.q('SELECT area, COUNT(*) n FROM market GROUP BY area ORDER BY n DESC LIMIT 1')
-    if not areas:
-        return None
-    area = areas[0]['area']
-    rows = [dict(r) for r in store.q('SELECT * FROM market WHERE area=? ORDER BY period', (area,))]
+    rows = market_auto.rows()                      # worked out here every morning; the office's table is the spare
+    if rows:
+        area = rows[-1]['area']
+    else:
+        areas = store.q('SELECT area, COUNT(*) n FROM market GROUP BY area ORDER BY n DESC LIMIT 1')
+        if not areas:
+            return None
+        area = areas[0]['area']
+        rows = [dict(r) for r in store.q('SELECT * FROM market WHERE area=? ORDER BY period', (area,))]
     rows = rows[-13:]
     es = lang() == 'es'
-    return {'area': area, 'rows': rows, 'snapshot': charts.snapshot(rows),
+    return {'area': area, 'rows': rows, 'updated': day_name(rows[-1].get('updated_at'), es), 'snapshot': charts.snapshot(rows),
             'price': charts.series(rows, 'median_price'),
             'sales': charts.bars(rows, 'closed_sales'),
             'dom': charts.series(rows, 'days_on_market'),
             'ppsf': charts.series(rows, 'ppsf'),
             'labels': [charts.label(r['period'], es) for r in rows]}
+
+
+@app.route('/market.json')
+def market_json():
+    """The same totals the front page draws, for the office. Nothing here is private."""
+    keep = ('period', 'area', *market_auto.FIELDS, 'updated_at')
+    return {'rows': [{k: r[k] for k in keep} for r in market_auto.rows()]}
 
 
 @app.route('/lang/<code>')

@@ -545,7 +545,7 @@
   <div class="sec reveal">
     <div class="head">
       <div><div class="no">06</div><h2>{{ 'El mercado' if es else 'The market' }}</h2>
-        <div class="sub">{{ market.area }} · {{ market.labels[-1] }}{{ ' · contra el mismo mes del año pasado' if es else ' · against the same month a year ago' }}</div></div>
+        <div class="sub">{% if market.updated %}<b>{{ 'Actualizado el' if es else 'Updated' }} {{ market.updated }}</b><br>{% endif %}{{ market.area }} · {{ ('Ventas cerradas en ' if es else 'Sales closed in ') ~ market.month }}{{ ', el último mes completo, contra el mismo mes del año pasado' if es else ', the last full month, against the same month a year ago' }}</div></div>
     </div>
     <div class="kpis">
       {% for key, name_es, name_en, kind in [
@@ -629,7 +629,7 @@
       {% endif %}
     </div>
     <p class="sub" style="margin-top:20px">{{ 'Calculado sobre los cierres que reporta el MLS de la Miami Association of REALTORS® para' if es else 'Worked out from the closings the Miami Association of REALTORS® MLS reports for' }}
-      {{ market.area }} — {{ market.rows|length }} {{ 'meses, no una estimación.' if es else 'months, not an estimate.' }}{% if market.updated %} {{ 'Actualizado' if es else 'Updated' }} {{ market.updated }}.{% endif %}</p>
+      {{ market.area }} — {{ market.rows|length }} {{ 'meses, no una estimación.' if es else 'months, not an estimate.' }}</p>
   </div>
 </div>
 {% endif %}

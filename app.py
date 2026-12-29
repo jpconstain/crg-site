@@ -135,7 +135,7 @@ def market_for_home():
         rows = [dict(r) for r in store.q('SELECT * FROM market WHERE area=? ORDER BY period', (area,))]
     rows = rows[-13:]
     es = lang() == 'es'
-    return {'area': area, 'rows': rows, 'updated': day_name(rows[-1].get('updated_at'), es), 'snapshot': charts.snapshot(rows),
+    return {'area': area, 'rows': rows, 'month': charts.long_label(rows[-1]['period'], es), 'updated': day_name(rows[-1].get('updated_at'), es), 'snapshot': charts.snapshot(rows),
             'price': charts.series(rows, 'median_price'),
             'sales': charts.bars(rows, 'closed_sales'),
             'dom': charts.series(rows, 'days_on_market'),

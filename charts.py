@@ -9,10 +9,22 @@ MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct
 MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 
+LONG_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+LONG_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+
+def long_label(period, es=True):
+    try:
+        y, m = period.split('-')[:2]
+        return f'{LONG_ES[int(m) - 1]} de {y}' if es else f'{LONG_EN[int(m) - 1]} {y}'
+    except Exception:
+        return period
+
+
 def label(period, es=True):
     try:
         y, m = period.split('-')[:2]
-        return f"{(MONTHS_ES if es else MONTHS_EN)[int(m) - 1]} {y[2:]}"
+        return f"{(MONTHS_ES if es else MONTHS_EN)[int(m) - 1]} {y}"
     except Exception:
         return period
 

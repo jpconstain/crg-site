@@ -37,8 +37,9 @@ def today():
 
 
 def months(n, day):
-    """[(YYYY-MM, first day, last day)] ending with the last complete month."""
-    out, end = [], day.replace(day=1) - timedelta(days=1)
+    """[(YYYY-MM, first day, last day)] ending with the last complete month. A month waits until the 5th of
+    the next one: on the 1st half its closings are still unreported and it would look like a crash."""
+    out, end = [], (day - timedelta(days=4)).replace(day=1) - timedelta(days=1)
     for _ in range(n):
         first = end.replace(day=1)
         out.append((f'{first:%Y-%m}', first.isoformat(), end.isoformat()))

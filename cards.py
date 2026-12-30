@@ -103,6 +103,7 @@ def card_data(agent, brand, photo=None):
         # claimed, no Instagram that is not theirs.
         data['areas'] = areas
         data['instagram'] = (agent['instagram'] or '').lstrip('@')
+    data['vcf'] = f'/p/a/{slug}/contacto.vcf'          # an iPhone saves the contact from here when the card is a frame
     if photo:
         data['photo'] = photo
     elif not agent['is_broker']:

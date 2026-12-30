@@ -300,6 +300,10 @@ function init(){
   $("fIg").innerHTML = CARD.instagram ? `<a href="https://instagram.com/${CARD.instagram}" target="_blank" rel="noopener">@${CARD.instagram}</a>` : "—";
   $("waBtn").href="https://wa.me/"+CARD.whatsapp; $("callBtn").href="tel:"+CARD.phone; $("mailBtn").href="mailto:"+CARD.email;
   const hide=(el,sel)=>{ const box=el&&(sel?el.closest(sel):el); if(box) box.style.display="none"; };
+  // Inside the realtor's page the card is a frame, and phones do not let a frame open the dialer or the mail app:
+  // the whole page asks for it. On a computer with neither, the number or the address is copied so it is never a dead button.
+  [[$("callBtn"),CARD.phoneDisplay],[$("fPhone").firstChild,CARD.phoneDisplay],[$("mailBtn"),CARD.email],[$("fMail").firstChild,CARD.email]].forEach(([a,v],i)=>{
+    a.target="_top"; a.onclick=()=>{ if(i>1 || !matchMedia("(pointer: coarse)").matches) copy(v,T[lang].copied+": "+v); }; });
   if(!CARD.areas.length) hide($("areas"),".section");
   if(!CARD.phone) hide($("fPhone"),".sp"); if(!CARD.email) hide($("fMail"),".sp"); if(!CARD.instagram) hide($("fIg"),".sp");
   if(!CARD.phone && !CARD.email) hide($("saveBtn"));
@@ -327,6 +331,7 @@ $("saveBtn").onclick = async ()=>{
   if(inViewer){ const dl=await dlP;
     if(dl){ try{ await dl.save({filename:fname,data}); toast(T[lang].saved); }catch(e){} return; }
     $("vmodal").classList.add("on"); return; }
+  if(isIOS && self!==top && CARD.vcf){ top.location.href=CARD.vcf; return; }
   if(isIOS){ location.href="data:text/vcard;charset=utf-8,"+encodeURIComponent(data); return; }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"text/vcard;charset=utf-8"}));
   a.download=fname; document.body.appendChild(a); a.click(); a.remove(); toast(T[lang].saved);
